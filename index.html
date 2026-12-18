@@ -165,6 +165,13 @@ td .say2 svg{width:17px;height:17px}
 .count{color:var(--mute);font-size:14px;margin-bottom:8px}
 .danger{color:var(--red2);font-weight:600}
 .note{font-size:13px;color:var(--mute)}
+.syncform{display:grid;gap:6px;max-width:520px}
+.syncform label{font-size:13px;color:var(--mute);font-weight:600;margin-top:6px}
+.syncform input{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+#syncStatus.ok{color:var(--green2);font-weight:600}#syncStatus.err{color:var(--red2);font-weight:600}
+.howto{margin-top:14px;background:var(--card);border-radius:14px;padding:12px 16px}
+.howto summary{cursor:pointer;font-weight:600;min-height:28px}
+.howto ol{padding-left:20px;margin:10px 0}.howto li{margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
 @media(max-width:600px){
  .hero{grid-template-columns:1fr}.ring{display:none}
@@ -283,6 +290,25 @@ td .say2 svg{width:17px;height:17px}
     <li>Varje runda blandar ord som är dags att repetera, ord du missat och några nya. Går det bra kommer fler nya ord; går det trögt kommer färre.</li>
     <li>Nivån styr hur svåra de nya orden är och hur lika varandra svarsalternativen blir i fyrval.</li>
    </ul></div>
+  <div class="sect" id="syncSect"><h2>Synka online</h2>
+   <p class="note" id="syncStatus">Inte kopplad. Framstegen finns bara i den här webbläsaren.</p>
+   <div class="syncform">
+    <label for="syRepo">Repo för framstegen</label>
+    <input id="syRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hagstrom93/gustavs-ungerska-data">
+    <label for="syTok">GitHub-token</label>
+    <input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
+   </div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="syGo">Koppla och synka</button><button class="btn alt" id="syNow" hidden>Synka nu</button><button class="btn alt" id="syOff" hidden>Koppla från</button></div>
+   <details class="howto"><summary>Så skapar du repo och token</summary>
+    <ol>
+     <li>Skapa ett nytt <b>privat</b> repo på GitHub, t.ex. <code>gustavs-ungerska-data</code>.</li>
+     <li>Gå till github.com → din profil → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
+     <li>Repository access: <b>Only select repositories</b> → välj data-repot. Permissions → Repository → <b>Contents: Read and write</b>. Sätt gärna lång giltighetstid.</li>
+     <li>Klistra in repo-namnet och token här och tryck Koppla och synka. Gör samma sak en gång på varje enhet.</li>
+    </ol>
+    <p class="note">Token sparas bara i den här webbläsaren, aldrig i något repo. Framstegen hamnar i <code>progress.json</code> i data-repot.</p>
+   </details>
+  </div>
   <div class="sect"><h2>Spara och flytta</h2>
    <p class="note">Framstegen sparas i den här webbläsaren. Vill du byta enhet: exportera här och importera på den nya.</p>
    <div class="row"><button class="btn alt" id="exp">Exportera framsteg</button><label class="btn alt" style="display:inline-flex;align-items:center">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn alt danger" id="reset">Nollställ allt</button></div>
@@ -332,7 +358,7 @@ const KEY='szia-glosor-v1';
 const fresh=()=>({p:{},days:{},recent:'',rounds:0,set:{mode:'match',dir:'mix',sound:1}});
 let S=fresh();
 try{const t=localStorage.getItem(KEY); if(t){S=Object.assign(fresh(),JSON.parse(t));S.set=Object.assign(fresh().set,S.set);}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{S.u=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- hjälpare ---------- */
 const $=s=>document.querySelector(s);
@@ -507,7 +533,7 @@ function finishRound(){
  round.done=true; S.rounds++; clearInterval(timerId);
  if(round.endless){ S.best=S.best||{}; const k=round.mode; round.prevBest=S.best[k]||0; if(round.right>round.prevBest) S.best[k]=round.right; S.best.run=Math.max(S.best.run||0,round.bestRun); }
  const k=dkey(); const day=S.days[k]||(S.days[k]={a:0,c:0,r:0,s:0}); day.r++; day.s+=Math.min(900,Math.round((Date.now()-round.t0)/1000));
- save(); renderResult();
+ save(); renderResult(); sync();
 }
 
 /* para ihop */
@@ -625,6 +651,7 @@ $('#rHard').addEventListener('click',()=>{
 
 /* ---------- statistik ---------- */
 function renderStats(){
+ renderSync();
  const all=counts(WORDS), days=Object.values(S.days), tot=days.reduce((a,d)=>a+d.a,0), cor=days.reduce((a,d)=>a+d.c,0), secs=days.reduce((a,d)=>a+(d.s||0),0);
  const lv=level();
  const k=[
@@ -675,8 +702,78 @@ $('#wBody').addEventListener('click',e=>{const b=e.target.closest('[data-say]');
 /* ---------- toast ---------- */
 let tt; function toast(m){let t=$('.toast'); if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);} t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600);}
 
-window.__szia={WORDS,pick,record,level,status,S:()=>S,distractors};
+/* ---------- synk mot GitHub (progress.json i ett privat repo) ---------- */
+const SYNCKEY='szia-sync-v1', FILE='progress.json';
+let SY={}; try{SY=JSON.parse(localStorage.getItem(SYNCKEY)||'{}')||{}}catch(e){}
+const saveSY=()=>{try{localStorage.setItem(SYNCKEY,JSON.stringify(SY))}catch(e){}};
+const b64e=s=>btoa(unescape(encodeURIComponent(s))), b64d=s=>decodeURIComponent(escape(atob(s.replace(/\s/g,''))));
+const gh=(opt={})=>fetch(`https://api.github.com/repos/${SY.repo}/contents/${FILE}`,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+SY.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.headers||{})}});
+function merge(a,b){
+ const o=fresh(); o.set=a.set||o.set;
+ for(const id of new Set([...Object.keys(a.p||{}),...Object.keys(b.p||{})])){const x=a.p?.[id],y=b.p?.[id]; o.p[id]=!x?y:!y?x:((y.t||0)>(x.t||0)?y:x);}
+ for(const k of new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])){const x=a.days?.[k]||{},y=b.days?.[k]||{}; o.days[k]={a:Math.max(x.a||0,y.a||0),c:Math.max(x.c||0,y.c||0),r:Math.max(x.r||0,y.r||0),s:Math.max(x.s||0,y.s||0)};}
+ o.recent=(a.u||0)>=(b.u||0)?(a.recent||''):(b.recent||'');
+ o.rounds=Math.max(a.rounds||0,b.rounds||0);
+ o.best={}; for(const k of new Set([...Object.keys(a.best||{}),...Object.keys(b.best||{})])) o.best[k]=Math.max(a.best?.[k]||0,b.best?.[k]||0);
+ o.u=Math.max(a.u||0,b.u||0);
+ return o;
+}
+const clean=o=>{const c=JSON.parse(JSON.stringify(o)); delete c.set; delete c.u; return JSON.stringify(c);};
+const hhmm=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});
+function setSync(msg,cls){const e=$('#syncStatus'); if(!e) return; e.textContent=msg; e.className='note'+(cls?' '+cls:'');}
+function renderSync(){
+ const on=!!(SY.token&&SY.repo);
+ $('#syRepo').value=SY.repo||''; $('#syTok').value=SY.token?'••••••••':'';
+ $('#syNow').hidden=!on; $('#syOff').hidden=!on; $('#syGo').textContent=on?'Spara ändringar':'Koppla och synka';
+ if(!on) setSync('Inte kopplad. Framstegen finns bara i den här webbläsaren.');
+ else if(SY.err) setSync('Kunde inte synka: '+SY.err,'err');
+ else if(SY.last) setSync('Synkad med '+SY.repo+' · senast '+hhmm(SY.last),'ok');
+ else setSync('Kopplad till '+SY.repo+', inte synkad än.');
+}
+let syncing=false, syncAgain=false;
+async function sync(manual){
+ if(!SY.token||!SY.repo) return;
+ if(syncing){syncAgain=true;return;}
+ syncing=true; if(view==='stats') setSync('Synkar…');
+ try{
+  let done=false;
+  for(let tries=0;tries<3&&!done;tries++){
+   let sha=null, remote=null;
+   const r=await gh();
+   if(r.status===200){const j=await r.json(); sha=j.sha; try{remote=JSON.parse(b64d(j.content))}catch(e){}}
+   else if(r.status===401) throw new Error('token fungerar inte (fel eller utgången)');
+   else if(r.status===403) throw new Error('token saknar behörighet till repot');
+   else if(r.status!==404) throw new Error('GitHub svarade '+r.status);
+   const before=JSON.stringify(S);
+   if(remote&&remote.p){ S=merge(S,remote); try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} }
+   if(remote&&clean(remote)===clean(S)){ done=true; break; }
+   const out=JSON.parse(JSON.stringify(S)); delete out.set; out.v=1; out.saved=new Date().toISOString();
+   const w=await gh({method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'Synk '+new Date().toLocaleString('sv-SE'),content:b64e(JSON.stringify(out,null,1)),...(sha?{sha}:{})})});
+   if(w.ok){ done=true; break; }
+   if(w.status===404) throw new Error('hittar inte repot – kolla namnet och att token har åtkomst till det');
+   if(w.status!==409&&w.status!==422) throw new Error('GitHub svarade '+w.status);
+  }
+  SY.last=Date.now(); SY.err=''; saveSY();
+  if(manual) toast('Synkat.');
+  if(view==='home') renderHome(); if(view==='stats') renderStats(); if(view==='words') renderWords(); renderTop();
+ }catch(e){ SY.err=e.message||'nätverksfel'; saveSY(); if(manual) toast('Kunde inte synka.'); }
+ syncing=false; if(view==='stats') renderSync();
+ if(syncAgain){syncAgain=false; sync();}
+}
+$('#syGo').addEventListener('click',()=>{
+ const repo=$('#syRepo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');
+ const tok=$('#syTok').value.trim();
+ if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){toast('Skriv repot som ägare/namn, t.ex. Hagstrom93/gustavs-ungerska-data');return;}
+ if(!tok&&!SY.token){toast('Klistra in en token.');return;}
+ SY.repo=repo; if(tok&&!/^•+$/.test(tok)) SY.token=tok; SY.err=''; SY.last=0; saveSY(); renderSync(); sync(true);
+});
+$('#syNow').addEventListener('click',()=>sync(true));
+$('#syOff').addEventListener('click',()=>{SY={};saveSY();renderSync();toast('Kopplat från. Framstegen finns kvar här.');});
+document.addEventListener('visibilitychange',()=>{ if(!SY.token) return; if(document.visibilityState==='hidden'||Date.now()-(SY.last||0)>20000) if(!round||round.done) sync(); });
+
+window.__szia={WORDS,pick,record,level,status,S:()=>S,distractors,merge,sync,SY:()=>SY};
 show('home');
+sync();
 }
 </script>
 </body>

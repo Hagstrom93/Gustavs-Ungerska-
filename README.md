@@ -11,3 +11,6 @@ Allt ligger i `index.html`. Framstegen sparas i webbläsaren (localStorage) och 
 - **Blanda** – slumpar mellan lägena
 - **Oändligt** – fyrval utan slut, med poäng och svit
 - **60 sekunder** – så många rätt som möjligt på en minut, med rekord
+
+## Synka online
+Under Statistik → Synka online kopplar du appen till ett privat GitHub-repo. Där sparas framstegen i `progress.json` efter varje avslutad runda, när appen öppnas och när du lämnar den. Token sparas bara i webbläsaren.
