@@ -19,6 +19,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.big{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
 h2{font-size:22px;margin-bottom:12px}
@@ -93,6 +94,9 @@ main{padding-block:22px 60px}
 .qcard .ask{font-size:14px;color:#ffd9de;font-weight:600}
 .qcard .big{font-size:clamp(32px,8vw,48px);margin:10px 0 4px;overflow-wrap:anywhere}
 .qcard .say{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.18);color:#fff}
+.playbig{display:inline-flex;align-items:center;gap:12px;background:#fff;color:var(--red);border-radius:99px;padding:14px 26px 14px 20px;font:700 20px/1.1 Rubik,sans-serif;min-height:64px}
+.playbig svg{width:34px;height:34px;flex:none}
+.playbig.shown{font-size:clamp(24px,6vw,36px)}
 .qcard .tag{display:inline-block;margin-top:6px;font-size:12px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px}
 .choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .choice{background:var(--card);border-radius:14px;padding:16px 12px;min-height:64px;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
@@ -193,7 +197,10 @@ td .say2 svg{width:17px;height:17px}
     <div class="seg" id="segMode">
      <button data-mode="match">Para ihop</button>
      <button data-mode="quiz">Fyrval</button>
-     <button data-mode="mixed">Båda</button>
+     <button data-mode="listen">Lyssna</button>
+     <button data-mode="mixed">Blanda</button>
+     <button data-mode="endless">Oändligt</button>
+     <button data-mode="timed">60 sekunder</button>
     </div></div>
    <div id="dirBox"><label>Riktning (fyrval)</label>
     <div class="seg" id="segDir">
@@ -400,8 +407,8 @@ function show(v){
  if(v==='home') renderHome(); if(v==='stats') renderStats(); if(v==='words') renderWords();
  renderTop(); window.scrollTo(0,0);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b){ if(round&&!round.done&&(view==='match'||view==='quiz')) round=null; show(b.dataset.v);} });
-document.addEventListener('click',e=>{ if(e.target.closest('[data-act=quit]')){ round=null; show('home'); } });
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b){ if(round&&!round.done&&(view==='match'||view==='quiz')){ clearInterval(timerId); round=null; } show(b.dataset.v);} });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-act=quit]')){ if(round&&round.endless&&round.n>0&&!round.done){ finishRound(); return; } clearInterval(timerId); round=null; show('home'); } });
 
 function renderTop(){
  const lv=level(), d=S.days[dkey()];
@@ -419,7 +426,7 @@ function renderHome(){
  const h=new Date().getHours();
  $('#greet').textContent=h<10?'Jó reggelt!':h<18?'Jó napot!':'Jó estét!';
  segSet('#segMode','mode',S.set.mode); segSet('#segDir','dir',S.set.dir); segSet('#segSound','sound',S.set.sound);
- $('#dirBox').style.opacity=S.set.mode==='match'?.45:1;
+ $('#dirBox').style.opacity=S.set.mode==='match'||S.set.mode==='listen'?.45:1;
  const all=counts(WORDS), now=Date.now();
  const due=WORDS.filter(w=>{const s=st(w);return s&&s.d<=now}).length;
  const t=S.days[dkey()];
@@ -455,12 +462,32 @@ const catLabel=c=>c==='mix'?'Blandat':c==='hard'?'Svåra ord':c==='due'?'Repetit
 function start(cat){
  const {words,fresh}=pick(cat);
  if(words.length<4){toast('För få ord här än – testa en annan kategori.');return;}
- const mode=S.set.mode==='mixed'?(Math.random()<.5?'match':'quiz'):S.set.mode;
- round={cat,words,fresh,mode,res:{},t0:Date.now(),done:false};
+ if(S.set.mode==='listen'&&!huVoice){toast('Ingen ungersk röst på enheten – lyssningsläget behöver en.');return;}
+ const modes=huVoice?['match','quiz','listen']:['match','quiz'];
+ const mode=S.set.mode==='mixed'?modes[Math.random()*modes.length|0]:S.set.mode;
+ // lyssna: helst ord du redan sett, så att örat tränas på bekanta ord
+ if(mode==='listen'){ const seen=words.filter(w=>st(w)); if(seen.length>=6){ const extra=pick(cat,20).words.filter(w=>st(w)&&!words.includes(w)); const unseen=words.filter(w=>!st(w)); for(const u of unseen){const r=extra.shift(); if(r) words[words.indexOf(u)]=r;} fresh.clear(); words.forEach(w=>{if(!st(w)) fresh.add(w.id)}); } }
+ round={cat,words,fresh,mode,res:{},t0:Date.now(),done:false,endless:mode==='endless'||mode==='timed',right:0,n:0,run:0,bestRun:0};
  if(mode==='match') startMatch(); else startQuiz();
 }
+function refill(){
+ const last=round.words[round.words.length-1];
+ const nx=pick(round.cat).words.filter(w=>w!==last);
+ nx.forEach(w=>{ if(!st(w)) round.fresh.add(w.id); });
+ round.words.push(...nx);
+}
+let timerId=0;
+function tick(){
+ const r=round; if(!r||r.done||r.mode!=='timed'){ clearInterval(timerId); return; }
+ const left=Math.max(0,r.tEnd-Date.now());
+ $('#qNum').textContent=Math.ceil(left/1000)+' s · '+r.right+' rätt';
+ $('#qProg').style.width=(1-left/60000)*100+'%';
+ if(left<=0){ clearInterval(timerId); if(view==='quiz') finishRound(); }
+}
 function finishRound(){
- round.done=true; S.rounds++;
+ if(round.done) return;
+ round.done=true; S.rounds++; clearInterval(timerId);
+ if(round.endless){ S.best=S.best||{}; const k=round.mode; round.prevBest=S.best[k]||0; if(round.right>round.prevBest) S.best[k]=round.right; S.best.run=Math.max(S.best.run||0,round.bestRun); }
  const k=dkey(); const day=S.days[k]||(S.days[k]={a:0,c:0,r:0,s:0}); day.r++; day.s+=Math.min(900,Math.round((Date.now()-round.t0)/1000));
  save(); renderResult();
 }
@@ -503,34 +530,47 @@ function distractors(w,side){
  if(out.length<3) for(const x of shuffle(WORDS)) { if(out.length===3) break; if(x.id!==w.id&&x[side]!==w[side]&&!out.some(o=>o[side]===x[side])) out.push(x); }
  return out;
 }
-function startQuiz(){ round.i=0; $('#qTitle').textContent='Fyrval · '+catLabel(round.cat); show('quiz'); nextQ(); }
+const QTITLE={listen:'Lyssna',endless:'Oändligt',timed:'60 sekunder'};
+function startQuiz(){
+ round.i=0; $('#qTitle').textContent=(QTITLE[round.mode]||'Fyrval')+' · '+catLabel(round.cat); show('quiz');
+ if(round.mode==='timed'){ round.tEnd=Date.now()+60000; clearInterval(timerId); timerId=setInterval(tick,200); }
+ nextQ(); if(round.mode==='timed') tick();
+}
 function nextQ(){
+ if(!round||round.done) return;
+ if(round.endless&&round.i>=round.words.length-1) refill();
  const w=round.words[round.i]; if(!w) return finishRound();
- const dir=S.set.dir==='mix'?(Math.random()<.5?'sv':'hu'):S.set.dir; // dir = språket som visas
+ const listen=round.mode==='listen';
+ const dir=listen?'hu':S.set.dir==='mix'?(Math.random()<.5?'sv':'hu'):S.set.dir; // dir = språket som visas
  const from=dir==='sv'?'sv':'hu', to=from==='sv'?'hu':'sv';
- round.q={w,from,to,answered:false};
- $('#qAsk').textContent=from==='sv'?'Hur säger man på ungerska?':'Vad betyder?';
- $('#qWord').textContent=w[from];
+ round.q={w,from,to,answered:false,listen};
+ $('#qAsk').textContent=listen?'Lyssna – vad betyder ordet?':from==='sv'?'Hur säger man på ungerska?':'Vad betyder?';
+ $('#qWord').innerHTML=listen?`<button class="playbig" id="qPlay" aria-label="Spela upp igen">${SPK}<span>Spela igen</span></button>`:esc(w[from]);
  $('#qTag').hidden=!round.fresh.has(w.id);
- $('#qSay').hidden=from!=='hu'||!huVoice;
- $('#qNum').textContent=(round.i+1)+' / '+round.words.length;
- $('#qProg').style.width=round.i/round.words.length*100+'%';
+ $('#qSay').hidden=listen||from!=='hu'||!huVoice;
+ if(round.mode==='endless'){ $('#qNum').textContent=round.right+' rätt · svit '+round.run; $('#qProg').style.width=(round.run%10)*10+'%'; }
+ else if(round.mode!=='timed'){ $('#qNum').textContent=(round.i+1)+' / '+round.words.length; $('#qProg').style.width=round.i/round.words.length*100+'%'; }
  const opts=shuffle([w,...distractors(w,to)]);
  $('#choices').innerHTML=opts.map(o=>`<button class="choice" data-id="${esc(o.id)}" lang="${to==='hu'?'hu':'sv'}">${esc(o[to])}</button>`).join('');
  $('#qFb').textContent=''; $('#qNext').hidden=true;
- if(from==='hu') say(w.hu);
+ if(listen) setTimeout(()=>say(w.hu,true),250); else if(from==='hu') say(w.hu);
 }
 $('#qSay').addEventListener('click',()=>round?.q&&say(round.q.w.hu,true));
+$('#qWord').addEventListener('click',e=>{ if(e.target.closest('#qPlay')&&round?.q){ say(round.q.w.hu,true); }});
 $('#choices').addEventListener('click',e=>{
  const b=e.target.closest('.choice'); if(!b||!round||round.q.answered) return;
  const q=round.q; q.answered=true; const ok=b.dataset.id===q.w.id;
- record(q.w,ok,'quiz'); round.res[q.w.id]=ok;
+ record(q.w,ok,'quiz'); round.res[q.w.id]=round.res[q.w.id]===false?false:ok;
+ round.n++; if(ok){round.right++;round.run++;round.bestRun=Math.max(round.bestRun,round.run);} else round.run=0;
+ if(round.mode==='endless') $('#qNum').textContent=round.right+' rätt · svit '+round.run;
  document.querySelectorAll('.choice').forEach(c=>{c.disabled=true; if(c.dataset.id===q.w.id) c.classList.add('ok');});
  if(!ok) b.classList.add('bad');
- if(q.to==='hu'||!ok) say(q.w.hu);
+ if(q.listen){ $('#qWord').innerHTML=`<button class="playbig shown" id="qPlay" aria-label="Spela upp igen" lang="hu">${SPK}<span>${esc(q.w.hu)}</span></button>`; say(q.w.hu,true); }
+ else if(q.to==='hu'||!ok) say(q.w.hu);
  $('#qFb').innerHTML=ok?'<span style="color:var(--green2)">Helyes! Rätt.</span>':`<span class="danger">Nem egészen.</span> ${esc(q.w.sv)} = <b lang="hu">${esc(q.w.hu)}</b>`;
  round.i++;
- if(ok) setTimeout(()=>{ if(round&&view==='quiz'&&round.q===q) nextQ(); },900);
+ if(round.mode==='timed'){ setTimeout(()=>{ if(round&&view==='quiz'&&round.q===q) nextQ(); },ok?350:1300); return; }
+ if(ok) setTimeout(()=>{ if(round&&view==='quiz'&&round.q===q) nextQ(); },q.listen?1600:round.endless?600:900);
  else { $('#qNext').hidden=false; $('#qNext').textContent=round.i>=round.words.length?'Se resultat':'Nästa'; $('#qNext').focus(); }
 });
 $('#qNext').addEventListener('click',()=>nextQ());
@@ -538,12 +578,20 @@ $('#qNext').addEventListener('click',()=>nextQ());
 /* resultat */
 function renderResult(){
  const ids=Object.keys(round.res), right=ids.filter(i=>round.res[i]).length, n=ids.length;
+ const list=ids.map(i=>BYID[i]);
+ if(round.endless){
+  const rec=round.right>round.prevBest&&round.n>0;
+  $('#rScore').textContent=round.right;
+  $('#rHead').textContent=rec?'Nytt rekord! Új rekord!':round.right>=round.prevBest*.8?'Szuper! Snyggt kört.':'Jó munka – bra jobbat.';
+  $('#rSub').textContent=`rätt av ${round.n} svar · längsta svit ${round.bestRun} · rekord ${Math.max(round.prevBest,round.right)}`;
+ } else {
  $('#rScore').textContent=right+'/'+n;
  const r=right/n;
  $('#rHead').textContent=r===1?'Tökéletes! Perfekt.':r>=.8?'Szuper! Snyggt.':r>=.5?'Jó munka – bra jobbat.':'Semmi baj – det sitter snart.';
  const newN=[...round.fresh].length;
  $('#rSub').textContent=(newN?newN+(newN===1?' nytt ord':' nya ord')+' i rundan. ':'')+'Fel ord kommer tillbaka om en minut.';
- $('#rList').innerHTML=round.words.map(w=>{const ok=round.res[w.id];const s=status(w);return `<div class="rrow ${ok?'y':'n'}"><span class="m">${ok?'✓':'✗'}</span><span class="sv">${esc(w.sv)}</span><span class="hu" lang="hu">${esc(w.hu)}</span><span class="pill ${s}">${round.fresh.has(w.id)?'Nytt':STLABEL[s]}</span></div>`}).join('');
+ }
+ $('#rList').innerHTML=list.map(w=>{const ok=round.res[w.id];const s=status(w);return `<div class="rrow ${ok?'y':'n'}"><span class="m">${ok?'✓':'✗'}</span><span class="sv">${esc(w.sv)}</span><span class="hu" lang="hu">${esc(w.hu)}</span><span class="pill ${s}">${round.fresh.has(w.id)?'Nytt':STLABEL[s]}</span></div>`}).join('');
  $('#rHard').hidden=right===n;
  show('result');
 }
@@ -563,7 +611,8 @@ function renderStats(){
  const k=[
   ['main',all.known,'ord du kan'],['',all.learning,'ord du lär dig'],['',all.hard,'svåra ord'],['',all.new,'ord kvar att upptäcka'],
   ['',tot?Math.round(cor/tot*100)+' %':'–','rätt totalt'],['',Math.round(acc()*100)+' %','rätt senaste 40 svaren'],
-  ['',S.rounds,'rundor spelade'],['',tot,'svar totalt'],['',streak(),'dagar i rad'],['',secs<3600?Math.round(secs/60)+' min':(secs/3600).toFixed(1).replace('.',',')+' h','tid övad']
+  ['',S.rounds,'rundor spelade'],['',tot,'svar totalt'],['',streak(),'dagar i rad'],['',secs<3600?Math.round(secs/60)+' min':(secs/3600).toFixed(1).replace('.',',')+' h','tid övad'],
+  ['',S.best?.timed||0,'rekord på 60 sekunder'],['',S.best?.run||0,'längsta svit i rad']
  ];
  $('#kpis').innerHTML=k.map(([c,v,l])=>`<div class="kpi ${c}"><div class="big">${esc(v)}</div><small>${l}</small></div>`).join('');
  // nivå
