@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Szia – ungerska glosor</title>
+<meta name="claude:search" content="En glosapp för att lära sig ungerska från svenska. Man övar tio ord i taget genom att para ihop ord eller välja rätt av fyra alternativ, i kategorier som vardag, siffror och mat. Appen repeterar svåra ord oftare, anpassar nivån och visar statistik och en ordlista. Liknar en flashcard- eller Duolingo-liknande ordtränare i rött, vitt och grönt.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#c8102e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1b1416,#f6eff0);--mute:light-dark(#6d6265,#b3a6a9);
+--card:light-dark(#f6f1f1,#221a1c);--line:light-dark(#e6dcdd,#3a2d30);
+--red:#c8102e;--red2:light-dark(#a50d26,#e0314c);--redsoft:light-dark(#fde8eb,#3a1820);
+--green:#2e7d4f;--green2:light-dark(#246b42,#4fc07f);--greensoft:light-dark(#e3f4ea,#163322);
+--gold:#e8a317;--on:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+
+/* top */
+.top{background:var(--red);color:var(--on);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.logo{font:800 24px/1 Rubik,sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.flag{width:26px;height:18px;border-radius:3px;background:linear-gradient(#c8102e 0 33.3%,#fff 33.3% 66.6%,#2e7d4f 66.6%);box-shadow:0 0 0 1.5px #fff}
+.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{background:rgba(255,255,255,.16);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;white-space:nowrap}
+nav{background:var(--red);border-bottom:1px solid rgba(0,0,0,.1)}
+nav .wrap{display:flex;gap:4px}
+nav button{color:#ffd9de;padding:12px 14px 13px;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav button[aria-current=true]{color:#fff;border-color:#fff}
+
+main{padding-block:22px 60px}
+.view[hidden]{display:none}
+
+/* hero */
+.hero{background:var(--card);border-radius:20px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:22px}
+.hero h1{font-size:clamp(28px,6vw,40px)}
+.hero p{margin:8px 0 0;color:var(--mute)}
+.ring{width:92px;height:92px}
+.rec{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--red);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;min-height:48px;font-family:Rubik,sans-serif;font-size:16px}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.green{background:var(--green)}
+
+.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{padding:9px 14px;border-radius:10px;font-weight:600;min-height:40px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.opts label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px;font-weight:600}
+
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.cat{background:var(--card);border-radius:16px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px;transition:transform .12s}
+.cat:hover{transform:translateY(-2px)}
+.cat b{font:700 17px/1.15 Rubik,sans-serif}
+.cat small{color:var(--mute);font-size:13px}
+.cat.special{background:var(--red);color:#fff}.cat.special small{color:#ffd9de}
+.cat.hard{background:var(--redsoft)}
+.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;display:flex;margin-top:auto}
+.bar i{display:block;height:100%}
+.bar .k{background:var(--green)}.bar .l{background:var(--gold)}.bar .h{background:var(--red)}
+.cat.special .bar{background:rgba(255,255,255,.25)}.cat.special .bar .k{background:#fff}
+
+/* play */
+.playhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.playhead h2{margin:0;font-size:20px}
+.playhead .x{margin-left:auto}
+.prog{height:8px;background:var(--card);border-radius:9px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card)}
+.iconbtn svg{width:22px;height:22px}
+
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.col{display:grid;gap:8px;align-content:start}
+.colh{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.tile{background:var(--card);border-radius:12px;padding:11px 12px;min-height:50px;text-align:left;font-weight:600;font-size:16px;line-height:1.25;transition:background .15s,transform .15s,opacity .3s;overflow-wrap:anywhere}
+.tile.hu{font-family:Rubik,sans-serif;font-weight:500}
+.tile.sel{background:var(--ink);color:var(--bg)}
+.tile.ok{background:var(--greensoft);color:var(--green2);opacity:.55;pointer-events:none}
+.tile.bad{background:var(--red);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.qcard{background:var(--red);color:#fff;border-radius:22px;padding:28px 20px;text-align:center;margin-bottom:16px;position:relative}
+.qcard .ask{font-size:14px;color:#ffd9de;font-weight:600}
+.qcard .big{font-size:clamp(32px,8vw,48px);margin:10px 0 4px;overflow-wrap:anywhere}
+.qcard .say{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.18);color:#fff}
+.qcard .tag{display:inline-block;margin-top:6px;font-size:12px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.choice{background:var(--card);border-radius:14px;padding:16px 12px;min-height:64px;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.choice.ok{background:var(--green);color:#fff}
+.choice.bad{background:var(--red);color:#fff;animation:shake .35s}
+.choice:disabled{cursor:default}
+.feedback{min-height:56px;margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.feedback p{margin:0;font-weight:600}
+
+/* result */
+.score{display:flex;align-items:center;gap:20px;background:var(--card);border-radius:20px;padding:20px;margin-bottom:18px;flex-wrap:wrap}
+.score .big{font-size:56px;color:var(--green2)}
+.score p{margin:4px 0 0;color:var(--mute)}
+.rlist{display:grid;gap:6px;margin-bottom:20px}
+.rrow{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--card)}
+.rrow .m{font-weight:800;font-size:18px}
+.rrow.y .m{color:var(--green2)}.rrow.n{background:var(--redsoft)}.rrow.n .m{color:var(--red2)}
+.rrow .hu{font-family:Rubik,sans-serif;font-weight:500}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill.new{background:var(--gold);color:#1b1416}.pill.known{background:var(--greensoft);color:var(--green2)}.pill.learning{background:light-dark(#fdf1d8,#3a2e12);color:light-dark(#8a5d00,#f0c25a)}.pill.hard{background:var(--redsoft);color:var(--red2)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:26px}
+.kpi{background:var(--card);border-radius:16px;padding:14px}
+.kpi .big{font-size:34px}
+.kpi small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.kpi.main{background:var(--red);color:#fff}.kpi.main small{color:#ffd9de}
+.sect{margin-bottom:30px}
+.chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:18px;border-bottom:1px solid var(--line)}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.chart i{display:block;width:100%;max-width:30px;background:var(--red);border-radius:5px 5px 0 0;min-height:2px}
+.chart i.z{background:var(--line)}
+.chart span{position:absolute;top:-2px;font-size:11px;color:var(--mute);transform:translateY(-100%)}
+.chartx{display:flex;gap:5px;margin-top:5px}
+.chartx span{flex:1;text-align:center;font-size:11px;color:var(--mute)}
+.catrow{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0}
+.catrow .bar{height:12px;margin:0}
+.catrow em{font-style:normal;font-size:13px;color:var(--mute);text-align:right}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lvl{background:var(--card);border-radius:16px;padding:16px}
+.lvl .bar{height:10px;margin-top:10px}
+.lvl p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.tips{margin:0;padding-left:20px;color:var(--mute)}
+.tips li{margin-bottom:6px}
+
+/* words */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+input[type=search],select{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+input[type=search]{flex:1 1 200px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.hu{font-family:Rubik,sans-serif;font-weight:500}
+td .say2{width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;background:var(--card);vertical-align:middle;margin-left:6px}
+td .say2 svg{width:17px;height:17px}
+.count{color:var(--mute);font-size:14px;margin-bottom:8px}
+.danger{color:var(--red2);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+@media(max-width:600px){
+ .hero{grid-template-columns:1fr}.ring{display:none}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-weight:400}
+ .chips .chip.opt{display:none}
+ .rrow{grid-template-columns:24px minmax(0,1fr) auto}.rrow .sv{grid-column:2}.rrow .hu{grid-column:2}.rrow .pill{grid-row:1/3;grid-column:3}
+ .rrow .m{grid-row:1/3}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+ <div class="logo"><span class="flag" aria-hidden="true"></span>Szia!</div>
+ <div class="chips"><span class="chip" id="chipLvl">Nivå 1</span><span class="chip" id="chipStreak">0 dagar i rad</span><span class="chip opt" id="chipToday">0 svar idag</span></div>
+</div></header>
+<nav><div class="wrap" role="tablist">
+ <button data-v="home" aria-current="true">Öva</button>
+ <button data-v="stats">Statistik</button>
+ <button data-v="words">Ordlista</button>
+</div></nav>
+
+<main class="wrap">
+ <!-- HOME -->
+ <section class="view" id="v-home">
+  <div class="hero">
+   <div>
+    <h1 id="greet">Jó reggelt!</h1>
+    <p id="heroText">Tio ord i taget. Svåra ord kommer tillbaka oftare, och nya ord dyker upp i din takt.</p>
+    <div class="rec" id="rec"></div>
+   </div>
+   <svg class="ring" viewBox="0 0 100 100" id="ring" aria-hidden="true"></svg>
+  </div>
+
+  <div class="opts">
+   <div><label>Läge</label>
+    <div class="seg" id="segMode">
+     <button data-mode="match">Para ihop</button>
+     <button data-mode="quiz">Fyrval</button>
+     <button data-mode="mixed">Båda</button>
+    </div></div>
+   <div id="dirBox"><label>Riktning (fyrval)</label>
+    <div class="seg" id="segDir">
+     <button data-dir="mix">Blandat</button>
+     <button data-dir="sv">Svenska → ungerska</button>
+     <button data-dir="hu">Ungerska → svenska</button>
+    </div></div>
+   <div><label>Uttal</label>
+    <div class="seg" id="segSound">
+     <button data-sound="1">På</button>
+     <button data-sound="0">Av</button>
+    </div></div>
+  </div>
+
+  <h2>Välj kategori</h2>
+  <div class="cats" id="cats"></div>
+  <p class="note" id="voiceNote" hidden>Ingen ungersk röst hittades på enheten, så uttal är avstängt. På iPhone: Inställningar → Hjälpmedel → Uppläst innehåll → Röster → Ungerska.</p>
+ </section>
+
+ <!-- MATCH -->
+ <section class="view" id="v-match" hidden>
+  <div class="playhead"><h2 id="mTitle">Para ihop</h2><button class="iconbtn x" data-act="quit" aria-label="Avsluta rundan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="prog"><i id="mProg" style="width:0"></i></div>
+  <div class="match">
+   <div class="col" id="colHu"><div class="colh">Ungerska</div></div>
+   <div class="col" id="colSv"><div class="colh">Svenska</div></div>
+  </div>
+  <p class="note" style="margin-top:14px">Tryck på ett ord och sedan på dess översättning.</p>
+ </section>
+
+ <!-- QUIZ -->
+ <section class="view" id="v-quiz" hidden>
+  <div class="playhead"><h2 id="qTitle">Fyrval</h2><span class="note" id="qNum"></span><button class="iconbtn x" data-act="quit" aria-label="Avsluta rundan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="prog"><i id="qProg" style="width:0"></i></div>
+  <div class="qcard">
+   <button class="iconbtn say" id="qSay" aria-label="Lyssna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+   <div class="ask" id="qAsk"></div>
+   <div class="big" id="qWord"></div>
+   <span class="tag" id="qTag" hidden>Nytt ord</span>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="feedback"><p id="qFb"></p><button class="btn" id="qNext" hidden>Nästa</button></div>
+ </section>
+
+ <!-- RESULT -->
+ <section class="view" id="v-result" hidden>
+  <div class="score"><div class="big" id="rScore">8/10</div><div><h2 id="rHead" style="margin:0">Snyggt!</h2><p id="rSub"></p></div></div>
+  <div class="rlist" id="rList"></div>
+  <div class="row"><button class="btn" id="rAgain">Ny runda</button><button class="btn alt" id="rHard" hidden>Öva på missarna</button><button class="btn alt" data-v="home">Till start</button></div>
+ </section>
+
+ <!-- STATS -->
+ <section class="view" id="v-stats" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="sect"><h2>Din nivå</h2><div class="lvl" id="lvlBox"></div></div>
+  <div class="sect"><h2>Senaste 14 dagarna</h2><div class="chart" id="chart"></div><div class="chartx" id="chartx"></div></div>
+  <div class="sect"><h2>Per kategori</h2>
+   <div class="legend"><span><i style="background:var(--green)"></i>Kan</span><span><i style="background:var(--gold)"></i>Lär mig</span><span><i style="background:var(--red)"></i>Svåra</span><span><i style="background:var(--line)"></i>Inte sedda</span></div>
+   <div id="catStats"></div></div>
+  <div class="sect"><h2>Ord du har svårast med</h2><div class="rlist" id="hardList"></div></div>
+  <div class="sect"><h2>Så funkar inlärningen</h2>
+   <ul class="tips">
+    <li>Varje ord har en låda från 0 till 6. Rätt svar flyttar ordet upp en låda, fel svar skickar det tillbaka till låda 1.</li>
+    <li>Ju högre låda, desto längre tills ordet dyker upp igen: en minut, tio minuter, en timme, ett dygn, tre dagar, en vecka.</li>
+    <li>Ett ord räknas som <b>kan</b> först när du har svarat rätt på det med mellanrum, från låda 4 och uppåt. Att plugga samma ord tio gånger i rad ger inga extra poäng.</li>
+    <li>Varje runda blandar ord som är dags att repetera, ord du missat och några nya. Går det bra kommer fler nya ord; går det trögt kommer färre.</li>
+    <li>Nivån styr hur svåra de nya orden är och hur lika varandra svarsalternativen blir i fyrval.</li>
+   </ul></div>
+  <div class="sect"><h2>Spara och flytta</h2>
+   <p class="note">Framstegen sparas i den här webbläsaren. Vill du byta enhet: exportera här och importera på den nya.</p>
+   <div class="row"><button class="btn alt" id="exp">Exportera framsteg</button><label class="btn alt" style="display:inline-flex;align-items:center">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn alt danger" id="reset">Nollställ allt</button></div>
+   <textarea id="expBox" hidden readonly style="width:100%;height:110px;margin-top:10px;font:13px monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px"></textarea>
+  </div>
+ </section>
+
+ <!-- WORDS -->
+ <section class="view" id="v-words" hidden>
+  <div class="filters">
+   <div class="seg" id="segF">
+    <button data-f="all">Alla</button><button data-f="known">Kan</button><button data-f="learning">Lär mig</button><button data-f="hard">Svåra</button><button data-f="new">Nya</button>
+   </div>
+   <select id="fCat" aria-label="Kategori"></select>
+   <input type="search" id="fQ" placeholder="Sök på svenska eller ungerska">
+  </div>
+  <div class="count" id="wCount"></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Svenska</th><th>Ungerska</th><th>Kategori</th><th>Träff</th><th>Status</th></tr></thead><tbody id="wBody"></tbody></table></div>
+ </section>
+</main>
+
+<script>
+{
+/* ---------- ordlista: svenska=ungerska=nivå ---------- */
+const RAW = {
+vardag:["Vardag","Mindennapok",`hej=szia=1;god morgon=jó reggelt=1;god dag=jó napot=1;god kväll=jó estét=1;god natt=jó éjszakát=1;tack=köszönöm=1;ingen orsak=szívesen=1;ja=igen=1;nej=nem=1;förlåt=bocsánat=1;hej då=viszlát=1;snälla=kérem=1;hur mår du?=hogy vagy?=1;bra=jó=1;okej=rendben=1;ursäkta mig=elnézést=2;jag förstår inte=nem értem=2;vad heter du?=hogy hívnak?=2;jag heter …=a nevem …=2;skål=egészségedre=2;jag talar inte ungerska=nem beszélek magyarul=2;vad kostar det?=mennyibe kerül?=2;var är …?=hol van …?=2;kanske=talán=2;jag älskar dig=szeretlek=2;god jul=boldog karácsonyt=2;gott nytt år=boldog új évet=2;välkommen=üdvözöllek=3;trevligt att träffas=örülök, hogy megismerhetlek=3;ett ögonblick=egy pillanat=3;grattis på födelsedagen=boldog születésnapot=3;ha det bra=minden jót=3`],
+siffror:["Siffror","Számok",`noll (0)=nulla=1;ett (1)=egy=1;två (2)=kettő=1;tre (3)=három=1;fyra (4)=négy=1;fem (5)=öt=1;sex (6)=hat=1;sju (7)=hét=1;åtta (8)=nyolc=1;nio (9)=kilenc=1;tio (10)=tíz=1;elva (11)=tizenegy=2;tolv (12)=tizenkettő=2;femton (15)=tizenöt=2;tjugo (20)=húsz=2;trettio (30)=harminc=2;fyrtio (40)=negyven=2;femtio (50)=ötven=2;hundra (100)=száz=2;tusen (1000)=ezer=2;första=első=2;tjugoett (21)=huszonegy=3;sextio (60)=hatvan=3;sjuttio (70)=hetven=3;åttio (80)=nyolcvan=3;nittio (90)=kilencven=3;andra=második=3;halv=fél=3`],
+mat:["Mat & dryck","Étel és ital",`vatten=víz=1;bröd=kenyér=1;kaffe=kávé=1;te=tea=1;öl=sör=1;vin=bor=1;mjölk=tej=1;ost=sajt=1;ägg=tojás=1;fisk=hal=1;äpple=alma=1;tårta=torta=1;kött=hús=2;kyckling=csirke=2;potatis=krumpli=2;soppa=leves=2;socker=cukor=2;salt=só=2;smör=vaj=2;frukost=reggeli=2;lunch=ebéd=2;middag=vacsora=2;ris=rizs=2;korv=kolbász=3;glass=fagylalt=3;lök=hagyma=3;tomat=paradicsom=3;gurka=uborka=3;kaka=sütemény=3;frukt=gyümölcs=3;grönsak=zöldség=3;notan, tack=a számlát, kérem=3`],
+familj:["Familj & folk","Család",`familj=család=1;mamma=anya=1;pappa=apa=1;barn=gyerek=1;pojke=fiú=1;flicka=lány=1;vän=barát=1;bebis=kisbaba=2;syskon=testvér=2;mormor/farmor=nagymama=2;morfar/farfar=nagypapa=2;make=férj=2;fru=feleség=2;kvinna=nő=2;man=férfi=2;människa=ember=2;storebror=báty=3;lillebror=öcs=3;storasyster=nővér=3;lillasyster=húg=3`],
+farger:["Färger","Színek",`röd=piros=1;blå=kék=1;grön=zöld=1;gul=sárga=1;svart=fekete=1;vit=fehér=1;brun=barna=2;grå=szürke=2;rosa=rózsaszín=2;lila=lila=2;färg=szín=2;orange=narancssárga=3`],
+tid:["Tid & dagar","Idő",`idag=ma=1;imorgon=holnap=1;igår=tegnap=1;nu=most=1;dag=nap=1;morgon=reggel=1;kväll=este=1;måndag=hétfő=2;tisdag=kedd=2;onsdag=szerda=2;fredag=péntek=2;lördag=szombat=2;söndag=vasárnap=2;vecka=hét=2;månad=hónap=2;år=év=2;timme=óra=2;minut=perc=2;natt=éjszaka=2;torsdag=csütörtök=3;alltid=mindig=3;aldrig=soha=3;snart=hamarosan=3;senare=később=3`],
+kropp:["Kroppen","Test",`huvud=fej=1;hand=kéz=1;öga=szem=1;fot=láb=2;öra=fül=2;näsa=orr=2;mun=száj=2;hår=haj=2;hjärta=szív=2;arm=kar=2;tand=fog=3;mage=has=3;rygg=hát=3;finger=ujj=3`],
+hem:["Hemma","Otthon",`hus=ház=1;bil=autó=1;lampa=lámpa=1;rum=szoba=2;kök=konyha=2;bord=asztal=2;stol=szék=2;säng=ágy=2;dörr=ajtó=2;fönster=ablak=2;bok=könyv=2;cykel=bicikli=2;väska=táska=2;pengar=pénz=2;nyckel=kulcs=3;soffa=kanapé=3;badrum=fürdőszoba=3;trädgård=kert=3`],
+verb:["Verb","Igék",`äta=enni=1;dricka=inni=1;gå/åka=menni=1;tycka om/älska=szeretni=1;sova=aludni=2;komma=jönni=2;se=látni=2;tala=beszélni=2;läsa=olvasni=2;skriva=írni=2;vilja=akarni=2;veta/kunna=tudni=2;springa=futni=2;vänta=várni=2;ge=adni=2;höra=hallani=3;arbeta=dolgozni=3;köpa=venni=3;göra=csinálni=3;förstå=érteni=3;simma=úszni=3;laga mat=főzni=3;leka=játszani=3;hjälpa=segíteni=3;bo=lakni=3;åka skidor=síelni=3`],
+adj:["Adjektiv","Melléknevek",`stor=nagy=1;liten=kicsi=1;dålig=rossz=1;ny=új=1;vacker=szép=1;god (smak)=finom=1;gammal (sak)=régi=2;gammal (person)=öreg=2;varm=meleg=2;kall=hideg=2;snabb=gyors=2;svår=nehéz=2;glad=boldog=2;trött=fáradt=2;dyr=drága=2;ung=fiatal=2;långsam=lassú=3;lätt=könnyű=3;hungrig=éhes=3;törstig=szomjas=3;billig=olcsó=3;lång=magas=3;rolig=vicces=3`],
+resa:["Resa & stad","Utazás és város",`gata=utca=1;stad=város=1;buss=busz=1;hotell=szálloda=2;affär=bolt=2;restaurang=étterem=2;bro=híd=2;tåg=vonat=2;biljett=jegy=2;vänster=bal=2;höger=jobb=2;toalett=mosdó=2;marknad=piac=2;station=állomás=3;flygplats=repülőtér=3;sjukhus=kórház=3;kyrka=templom=3;karta=térkép=3;rakt fram=egyenesen=3;apotek=gyógyszertár=3;pass=útlevél=3;torg=tér=3;borg=vár=3`],
+natur:["Djur & natur","Állatok és természet",`hund=kutya=1;katt=macska=1;träd=fa=1;snö=hó=1;häst=ló=2;ko=tehén=2;fågel=madár=2;mus=egér=2;blomma=virág=2;sjö=tó=2;flod=folyó=2;berg=hegy=2;skog=erdő=2;hav=tenger=2;regn=eső=2;björn=medve=3;varg=farkas=3;gris=disznó=3;vind=szél=3;väder=időjárás=3;himmel=ég=3;stjärna=csillag=3;måne=hold=3;is=jég=3`]
+};
+const CATS = Object.entries(RAW).map(([k,[name,hu]])=>({k,name,hu}));
+const WORDS = [];
+for (const [k,[,,s]] of Object.entries(RAW)) for (const e of s.split(';')) { const [sv,hu,l]=e.split('='); WORDS.push({id:k+':'+sv,cat:k,sv,hu,l:+l}); }
+const BYID = Object.fromEntries(WORDS.map(w=>[w.id,w]));
+const CATNAME = Object.fromEntries(CATS.map(c=>[c.k,c.name]));
+
+/* ---------- lagring ---------- */
+const KEY='szia-glosor-v1';
+const fresh=()=>({p:{},days:{},recent:'',rounds:0,set:{mode:'match',dir:'mix',sound:1}});
+let S=fresh();
+try{const t=localStorage.getItem(KEY); if(t){S=Object.assign(fresh(),JSON.parse(t));S.set=Object.assign(fresh().set,S.set);}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- hjälpare ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const dkey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MIN=6e4,H=36e5,D=864e5;
+const IV=[0,MIN,10*MIN,H,20*H,3*D,8*D];
+const KNOWN_BOX=4;
+
+const st=w=>S.p[w.id];
+const isHard=s=>!!s&&s.w>0&&((s.w/(s.c+s.w))>=0.4||(s.h.slice(-2)==='00'))&&s.b<KNOWN_BOX+1;
+function status(w){const s=st(w); if(!s) return 'new'; if(isHard(s)) return 'hard'; if(s.b>=KNOWN_BOX) return 'known'; return 'learning';}
+const STLABEL={new:'Ny',known:'Kan',learning:'Lär mig',hard:'Svår'};
+const acc=()=>{const r=S.recent; if(r.length<5) return .75; return [...r].filter(x=>x==='1').length/r.length;};
+
+function level(){
+ const seen=Object.keys(S.p).length, known=WORDS.filter(w=>status(w)==='known').length, a=acc();
+ if(known>=60&&a>=.8) return 3;
+ if((known>=15||seen>=40)&&a>=.7) return 2;
+ return 1;
+}
+const LVL=[null,{n:'Kezdő',s:'nybörjare'},{n:'Haladó',s:'på gång'},{n:'Profi',s:'säker'}];
+
+function streak(){let n=0,d=new Date(); if(!S.days[dkey(d)]) d.setDate(d.getDate()-1); while(S.days[dkey(d)]?.a){n++;d.setDate(d.getDate()-1)} return n;}
+
+function record(w,ok,mode){
+ const now=Date.now();
+ const s=S.p[w.id]||(S.p[w.id]={c:0,w:0,b:0,d:0,h:'',f:now});
+ if(ok){ s.c++; const cap=mode==='match'?KNOWN_BOX:6; if((now>=s.d||s.b<2)&&s.b<cap) s.b++; }
+ else { s.w++; s.b=1; }
+ s.d=now+IV[s.b]; s.h=(s.h+(ok?'1':'0')).slice(-8); s.t=now;
+ S.recent=(S.recent+(ok?'1':'0')).slice(-40);
+ const k=dkey(); const day=S.days[k]||(S.days[k]={a:0,c:0,r:0,s:0}); day.a++; if(ok) day.c++;
+ save();
+}
+
+/* ---------- ordval ---------- */
+function poolFor(cat){
+ if(cat==='mix') return WORDS;
+ if(cat==='hard') return WORDS.filter(w=>status(w)==='hard');
+ if(cat==='due') return WORDS.filter(w=>{const s=st(w);return s&&s.d<=Date.now()});
+ return WORDS.filter(w=>w.cat===cat);
+}
+function newPerRound(pool){
+ const a=acc(), learning=WORDS.filter(w=>['learning','hard'].includes(status(w))).length;
+ let n=a>=.9?4:a>=.75?3:a>=.6?2:1;
+ if(learning>=30) n=Math.min(n,1);
+ if(learning>=45) n=0;
+ const seenInPool=pool.filter(st).length;
+ if(seenInPool<6) n=Math.max(n,6-seenInPool);
+ return n;
+}
+function pick(cat,n=10){
+ const pool=poolFor(cat), now=Date.now(), lv=level();
+ const seen=pool.filter(st), unseen=pool.filter(w=>!st(w));
+ const score=w=>{const s=st(w);return (s.d<=now?100:0)+(isHard(s)?50:0)+(6-s.b)*8+(s.w/(s.c+s.w+1))*30+Math.random()*10};
+ const ranked=seen.sort((a,b)=>score(b)-score(a));
+ let allowed=shuffle(unseen.filter(w=>w.l<=lv)).sort((a,b)=>a.l-b.l);
+ if(!allowed.length) allowed=shuffle(unseen).sort((a,b)=>a.l-b.l);
+ const nNew=cat==='hard'||cat==='due'?0:Math.min(newPerRound(pool),allowed.length);
+ const out=[],usedSv=new Set(),usedHu=new Set();
+ const add=w=>{if(out.length>=n||out.includes(w)||usedSv.has(w.sv)||usedHu.has(w.hu))return; out.push(w);usedSv.add(w.sv);usedHu.add(w.hu);};
+ const due=ranked.filter(w=>st(w).d<=now||isHard(st(w)));
+ due.slice(0,n-nNew).forEach(add);
+ allowed.slice(0,nNew).forEach(add);
+ ranked.forEach(add);
+ allowed.forEach(add);
+ shuffle(unseen).forEach(add);
+ return {words:shuffle(out),fresh:new Set(out.filter(w=>!st(w)).map(w=>w.id))};
+}
+
+/* ---------- uttal ---------- */
+let huVoice=null;
+const findVoice=()=>{try{huVoice=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null;}catch(e){} $('#voiceNote').hidden=!!huVoice||!('speechSynthesis' in window)?!!huVoice:false;};
+try{speechSynthesis.onvoiceschanged=findVoice;}catch(e){}
+setTimeout(findVoice,400);
+function say(t,force){ if(!(force||S.set.sound)||!huVoice) return; try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g,''));u.lang='hu-HU';u.voice=huVoice;u.rate=.9;speechSynthesis.speak(u);}catch(e){} }
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>';
+
+/* ---------- vyer ---------- */
+let view='home';
+function show(v){
+ view=v; document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v!=='stats'&&v!=='words'&&b.dataset.v==='home')));
+ if(v==='home') renderHome(); if(v==='stats') renderStats(); if(v==='words') renderWords();
+ renderTop(); window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]'); if(b){ if(round&&!round.done&&(view==='match'||view==='quiz')) round=null; show(b.dataset.v);} });
+document.addEventListener('click',e=>{ if(e.target.closest('[data-act=quit]')){ round=null; show('home'); } });
+
+function renderTop(){
+ const lv=level(), d=S.days[dkey()];
+ $('#chipLvl').textContent='Nivå '+lv+' · '+LVL[lv].n;
+ const s=streak(); $('#chipStreak').textContent=s+(s===1?' dag':' dagar')+' i rad';
+ $('#chipToday').textContent=(d?.a||0)+' svar idag';
+}
+
+function counts(list){const c={known:0,learning:0,hard:0,new:0}; list.forEach(w=>c[status(w)]++); return c;}
+const barHTML=c=>{const t=c.known+c.learning+c.hard+c.new||1;return `<div class="bar"><i class="k" style="width:${c.known/t*100}%"></i><i class="l" style="width:${c.learning/t*100}%"></i><i class="h" style="width:${c.hard/t*100}%"></i></div>`};
+
+function segSet(id,attr,val){document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)));}
+
+function renderHome(){
+ const h=new Date().getHours();
+ $('#greet').textContent=h<10?'Jó reggelt!':h<18?'Jó napot!':'Jó estét!';
+ segSet('#segMode','mode',S.set.mode); segSet('#segDir','dir',S.set.dir); segSet('#segSound','sound',S.set.sound);
+ $('#dirBox').style.opacity=S.set.mode==='match'?.45:1;
+ const all=counts(WORDS), now=Date.now();
+ const due=WORDS.filter(w=>{const s=st(w);return s&&s.d<=now}).length;
+ const t=S.days[dkey()];
+ $('#heroText').textContent= !Object.keys(S.p).length
+  ? 'Tio ord i taget. Börja med Vardag eller Blandat – svåra ord kommer tillbaka oftare och nya dyker upp i din takt.'
+  : `Du kan ${all.known} av ${WORDS.length} ord. ${t?.a?`Idag: ${t.a} svar, ${Math.round(t.c/t.a*100)} % rätt.`:'Inget övat idag än.'}`;
+ // rekommendation
+ let rec='';
+ if(due>=5) rec=`<button class="btn green" data-start="due">Repetera ${Math.min(due,10)} ord som är dags</button>`;
+ else if(all.hard>=4) rec=`<button class="btn green" data-start="hard">Öva på ${Math.min(all.hard,10)} svåra ord</button>`;
+ else { const c=CATS.map(c=>({c,k:counts(poolFor(c.k))})).find(x=>x.k.new>0&&(x.k.known+x.k.learning)<x.k.new*3) || null; rec=`<button class="btn green" data-start="${c?c.c.k:'mix'}">Fortsätt: ${esc(c?c.c.name:'Blandat')}</button>`; }
+ $('#rec').innerHTML=rec+(due&&due<5?`<span class="note">${due} ord är dags att repetera</span>`:'');
+ // ring
+ const pct=all.known/WORDS.length, lp=(all.learning+all.hard)/WORDS.length, C=2*Math.PI*42;
+ $('#ring').innerHTML=`<circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--gold)" stroke-width="10" stroke-dasharray="${(pct+lp)*C} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--green)" stroke-width="10" stroke-dasharray="${pct*C} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="50" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="22" fill="var(--ink)">${all.known}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="var(--mute)">ord kan du</text>`;
+ // kategorier
+ const hard=all.hard;
+ let html=`<button class="cat special" data-start="mix"><b>Blandat</b><small>Alla kategorier, slumpat</small>${barHTML(all)}</button>`;
+ if(hard) html+=`<button class="cat hard" data-start="hard"><b>Svåra ord</b><small>${hard} ord du ofta missar</small>${barHTML({known:0,learning:0,hard,new:0})}</button>`;
+ html+=CATS.map(c=>{const k=counts(poolFor(c.k)),t=poolFor(c.k).length;return `<button class="cat" data-start="${c.k}"><b>${esc(c.name)}</b><small>${esc(c.hu)} · ${k.known}/${t} kan</small>${barHTML(k)}</button>`}).join('');
+ $('#cats').innerHTML=html;
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-start]'); if(b) start(b.dataset.start);
+ const m=e.target.closest('[data-mode]'); if(m){S.set.mode=m.dataset.mode;save();renderHome();}
+ const d=e.target.closest('[data-dir]'); if(d){S.set.dir=d.dataset.dir;save();renderHome();}
+ const so=e.target.closest('[data-sound]'); if(so){S.set.sound=+so.dataset.sound;save();renderHome(); if(S.set.sound) say('szia',true);}
+});
+
+/* ---------- runda ---------- */
+let round=null;
+const catLabel=c=>c==='mix'?'Blandat':c==='hard'?'Svåra ord':c==='due'?'Repetition':CATNAME[c];
+function start(cat){
+ const {words,fresh}=pick(cat);
+ if(words.length<4){toast('För få ord här än – testa en annan kategori.');return;}
+ const mode=S.set.mode==='mixed'?(Math.random()<.5?'match':'quiz'):S.set.mode;
+ round={cat,words,fresh,mode,res:{},t0:Date.now(),done:false};
+ if(mode==='match') startMatch(); else startQuiz();
+}
+function finishRound(){
+ round.done=true; S.rounds++;
+ const k=dkey(); const day=S.days[k]||(S.days[k]={a:0,c:0,r:0,s:0}); day.r++; day.s+=Math.min(900,Math.round((Date.now()-round.t0)/1000));
+ save(); renderResult();
+}
+
+/* para ihop */
+let msel=null;
+function startMatch(){
+ msel=null; round.err=new Set(); round.matched=0;
+ $('#mTitle').textContent='Para ihop · '+catLabel(round.cat);
+ const hu=shuffle(round.words), sv=shuffle(round.words);
+ $('#colHu').innerHTML='<div class="colh">Ungerska</div>'+hu.map(w=>`<button class="tile hu" data-side="hu" data-id="${esc(w.id)}">${esc(w.hu)}</button>`).join('');
+ $('#colSv').innerHTML='<div class="colh">Svenska</div>'+sv.map(w=>`<button class="tile" data-side="sv" data-id="${esc(w.id)}">${esc(w.sv)}</button>`).join('');
+ $('#mProg').style.width='0';
+ show('match');
+}
+document.querySelector('.match').addEventListener('click',e=>{
+ const t=e.target.closest('.tile'); if(!t||!round||round.done) return;
+ if(t.dataset.side==='hu') say(BYID[t.dataset.id].hu);
+ if(!msel||msel.dataset.side===t.dataset.side){ if(msel) msel.classList.remove('sel'); msel=t; t.classList.add('sel'); return; }
+ const a=msel, b=t; a.classList.remove('sel'); msel=null;
+ if(a.dataset.id===b.dataset.id){
+  const w=BYID[a.dataset.id], ok=!round.err.has(w.id);
+  record(w,ok,'match'); round.res[w.id]=ok;
+  a.classList.add('ok'); b.classList.add('ok'); round.matched++;
+  $('#mProg').style.width=round.matched/round.words.length*100+'%';
+  if(round.matched===round.words.length) setTimeout(finishRound,500);
+ } else {
+  round.err.add(a.dataset.id);
+  [a,b].forEach(x=>{x.classList.remove('bad');void x.offsetWidth;x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)});
+ }
+});
+
+/* fyrval */
+function distractors(w,side){
+ const lv=level();
+ let pool=lv>=2?WORDS.filter(x=>x.cat===w.cat):WORDS;
+ pool=pool.filter(x=>x.id!==w.id&&x[side]!==w[side]&&x.sv!==w.sv&&x.hu!==w.hu);
+ if(lv>=3){ const t=w[side]; const sim=pool.filter(x=>x[side][0]===t[0]||Math.abs(x[side].length-t.length)<=1); if(sim.length>=3) pool=sim; }
+ const out=[]; for(const x of shuffle(pool)){ if(!out.some(o=>o[side]===x[side])) out.push(x); if(out.length===3) break; }
+ if(out.length<3) for(const x of shuffle(WORDS)) { if(out.length===3) break; if(x.id!==w.id&&x[side]!==w[side]&&!out.some(o=>o[side]===x[side])) out.push(x); }
+ return out;
+}
+function startQuiz(){ round.i=0; $('#qTitle').textContent='Fyrval · '+catLabel(round.cat); show('quiz'); nextQ(); }
+function nextQ(){
+ const w=round.words[round.i]; if(!w) return finishRound();
+ const dir=S.set.dir==='mix'?(Math.random()<.5?'sv':'hu'):S.set.dir; // dir = språket som visas
+ const from=dir==='sv'?'sv':'hu', to=from==='sv'?'hu':'sv';
+ round.q={w,from,to,answered:false};
+ $('#qAsk').textContent=from==='sv'?'Hur säger man på ungerska?':'Vad betyder?';
+ $('#qWord').textContent=w[from];
+ $('#qTag').hidden=!round.fresh.has(w.id);
+ $('#qSay').hidden=from!=='hu'||!huVoice;
+ $('#qNum').textContent=(round.i+1)+' / '+round.words.length;
+ $('#qProg').style.width=round.i/round.words.length*100+'%';
+ const opts=shuffle([w,...distractors(w,to)]);
+ $('#choices').innerHTML=opts.map(o=>`<button class="choice" data-id="${esc(o.id)}" lang="${to==='hu'?'hu':'sv'}">${esc(o[to])}</button>`).join('');
+ $('#qFb').textContent=''; $('#qNext').hidden=true;
+ if(from==='hu') say(w.hu);
+}
+$('#qSay').addEventListener('click',()=>round?.q&&say(round.q.w.hu,true));
+$('#choices').addEventListener('click',e=>{
+ const b=e.target.closest('.choice'); if(!b||!round||round.q.answered) return;
+ const q=round.q; q.answered=true; const ok=b.dataset.id===q.w.id;
+ record(q.w,ok,'quiz'); round.res[q.w.id]=ok;
+ document.querySelectorAll('.choice').forEach(c=>{c.disabled=true; if(c.dataset.id===q.w.id) c.classList.add('ok');});
+ if(!ok) b.classList.add('bad');
+ if(q.to==='hu'||!ok) say(q.w.hu);
+ $('#qFb').innerHTML=ok?'<span style="color:var(--green2)">Helyes! Rätt.</span>':`<span class="danger">Nem egészen.</span> ${esc(q.w.sv)} = <b lang="hu">${esc(q.w.hu)}</b>`;
+ round.i++;
+ if(ok) setTimeout(()=>{ if(round&&view==='quiz'&&round.q===q) nextQ(); },900);
+ else { $('#qNext').hidden=false; $('#qNext').textContent=round.i>=round.words.length?'Se resultat':'Nästa'; $('#qNext').focus(); }
+});
+$('#qNext').addEventListener('click',()=>nextQ());
+
+/* resultat */
+function renderResult(){
+ const ids=Object.keys(round.res), right=ids.filter(i=>round.res[i]).length, n=ids.length;
+ $('#rScore').textContent=right+'/'+n;
+ const r=right/n;
+ $('#rHead').textContent=r===1?'Tökéletes! Perfekt.':r>=.8?'Szuper! Snyggt.':r>=.5?'Jó munka – bra jobbat.':'Semmi baj – det sitter snart.';
+ const newN=[...round.fresh].length;
+ $('#rSub').textContent=(newN?newN+(newN===1?' nytt ord':' nya ord')+' i rundan. ':'')+'Fel ord kommer tillbaka om en minut.';
+ $('#rList').innerHTML=round.words.map(w=>{const ok=round.res[w.id];const s=status(w);return `<div class="rrow ${ok?'y':'n'}"><span class="m">${ok?'✓':'✗'}</span><span class="sv">${esc(w.sv)}</span><span class="hu" lang="hu">${esc(w.hu)}</span><span class="pill ${s}">${round.fresh.has(w.id)?'Nytt':STLABEL[s]}</span></div>`}).join('');
+ $('#rHard').hidden=right===n;
+ show('result');
+}
+$('#rAgain').addEventListener('click',()=>start(round?.cat||'mix'));
+$('#rHard').addEventListener('click',()=>{
+ const miss=round.words.filter(w=>!round.res[w.id]);
+ const extra=shuffle(round.words.filter(w=>round.res[w.id])).slice(0,Math.max(0,4-miss.length));
+ const words=shuffle([...miss,...extra]);
+ round={cat:round.cat,words,fresh:new Set(),mode:'quiz',res:{},t0:Date.now(),done:false};
+ startQuiz();
+});
+
+/* ---------- statistik ---------- */
+function renderStats(){
+ const all=counts(WORDS), days=Object.values(S.days), tot=days.reduce((a,d)=>a+d.a,0), cor=days.reduce((a,d)=>a+d.c,0), secs=days.reduce((a,d)=>a+(d.s||0),0);
+ const lv=level();
+ const k=[
+  ['main',all.known,'ord du kan'],['',all.learning,'ord du lär dig'],['',all.hard,'svåra ord'],['',all.new,'ord kvar att upptäcka'],
+  ['',tot?Math.round(cor/tot*100)+' %':'–','rätt totalt'],['',Math.round(acc()*100)+' %','rätt senaste 40 svaren'],
+  ['',S.rounds,'rundor spelade'],['',tot,'svar totalt'],['',streak(),'dagar i rad'],['',secs<3600?Math.round(secs/60)+' min':(secs/3600).toFixed(1).replace('.',',')+' h','tid övad']
+ ];
+ $('#kpis').innerHTML=k.map(([c,v,l])=>`<div class="kpi ${c}"><div class="big">${esc(v)}</div><small>${l}</small></div>`).join('');
+ // nivå
+ const next=lv===1?{need:'15 ord du kan (eller 40 sedda) och minst 70 % rätt',have:Math.min(1,Math.max(all.known/15,Object.keys(S.p).length/40))}:lv===2?{need:'60 ord du kan och minst 80 % rätt',have:Math.min(1,all.known/60)}:null;
+ $('#lvlBox').innerHTML=`<b style="font:700 20px Rubik">Nivå ${lv} · ${LVL[lv].n}</b> <span class="note">(${LVL[lv].s})</span>`+
+  (next?`<div class="bar"><i class="k" style="width:${next.have*100}%"></i></div><p>Nästa nivå: ${next.need}. Nya ord väljs just nu upp till svårighetsgrad ${lv} av 3.</p>`:`<p>Högsta nivån. Alla ord är öppna och fyrvalen använder lika ord som lockbeten.</p>`);
+ // 14 dagar
+ const arr=[]; for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);arr.push({d,v:S.days[dkey(d)]})}
+ const max=Math.max(10,...arr.map(x=>x.v?.a||0));
+ const wd=['sö','må','ti','on','to','fr','lö'];
+ $('#chart').innerHTML=arr.map(x=>{const a=x.v?.a||0;return `<div title="${a} svar"><span>${a||''}</span><i class="${a?'':'z'}" style="height:${a/max*100}%"></i></div>`}).join('');
+ $('#chartx').innerHTML=arr.map(x=>`<span>${wd[x.d.getDay()]}</span>`).join('');
+ // kategorier
+ $('#catStats').innerHTML=CATS.map(c=>{const p=poolFor(c.k),k=counts(p);return `<div class="catrow"><span>${esc(c.name)}</span>${barHTML(k)}<em>${k.known}/${p.length}</em></div>`}).join('');
+ // svåraste
+ const hard=WORDS.filter(st).filter(w=>st(w).w>0).sort((a,b)=>{const A=st(a),B=st(b);return (B.w/(B.c+B.w)+B.w*.05)-(A.w/(A.c+A.w)+A.w*.05)}).slice(0,10);
+ $('#hardList').innerHTML=hard.length?hard.map(w=>{const s=st(w);return `<div class="rrow n"><span class="m">${s.w}</span><span class="sv">${esc(w.sv)}</span><span class="hu" lang="hu">${esc(w.hu)}</span><span class="pill ${status(w)}">${Math.round(s.c/(s.c+s.w)*100)} % rätt</span></div>`}).join('')+(all.hard>=4?`<div class="row" style="margin-top:8px"><button class="btn" data-start="hard">Öva på svåra ord</button></div>`:''):'<p class="note">Inga missar än. Nem rossz!</p>';
+}
+$('#exp').addEventListener('click',()=>{const t=$('#expBox');t.hidden=false;t.value=JSON.stringify(S);t.select();
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t.value],{type:'application/json'}));a.download='szia-framsteg-'+dkey()+'.json';a.click();}catch(e){}
+ try{navigator.clipboard.writeText(t.value).then(()=>toast('Kopierat – och sparat som fil om webbläsaren tillåter.'),()=>{});}catch(e){} });
+$('#imp').addEventListener('change',e=>{const f=e.target.files[0]; if(!f) return; f.text().then(t=>{try{const o=JSON.parse(t); if(!o.p) throw 0; S=Object.assign(fresh(),o); save(); toast('Framsteg importerade.'); show('stats');}catch(err){toast('Filen kunde inte läsas.')}});});
+let resetArm=0;
+$('#reset').addEventListener('click',e=>{ if(Date.now()-resetArm<4000){S=fresh();save();toast('Allt nollställt.');e.target.textContent='Nollställ allt';show('home');} else {resetArm=Date.now(); e.target.textContent='Tryck igen för att radera'; setTimeout(()=>e.target.textContent='Nollställ allt',4000);} });
+
+/* ---------- ordlista ---------- */
+let wf='all';
+$('#fCat').innerHTML='<option value="">Alla kategorier</option>'+CATS.map(c=>`<option value="${c.k}">${esc(c.name)}</option>`).join('');
+function renderWords(){
+ segSet('#segF','f',wf);
+ const q=$('#fQ').value.trim().toLowerCase(), cat=$('#fCat').value;
+ const list=WORDS.filter(w=>(!cat||w.cat===cat)&&(wf==='all'||status(w)===wf)&&(!q||w.sv.toLowerCase().includes(q)||w.hu.toLowerCase().includes(q)));
+ const c=counts(WORDS);
+ $('#wCount').textContent=`${list.length} ord visas · totalt ${c.known} kan, ${c.learning} lär mig, ${c.hard} svåra, ${c.new} nya`;
+ $('#wBody').innerHTML=list.map(w=>{const s=st(w),stt=status(w);return `<tr><td data-l="Svenska">${esc(w.sv)}</td><td data-l="Ungerska" class="hu" lang="hu">${esc(w.hu)}${huVoice?`<button class="say2" data-say="${esc(w.hu)}" aria-label="Lyssna">${SPK}</button>`:''}</td><td data-l="Kategori">${esc(CATNAME[w.cat])}</td><td data-l="Träff">${s?Math.round(s.c/(s.c+s.w)*100)+' % ('+s.c+'/'+(s.c+s.w)+')':'–'}</td><td data-l="Status"><span class="pill ${stt}">${STLABEL[stt]}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="note">Inga ord matchar.</td></tr>';
+}
+$('#segF').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(b){wf=b.dataset.f;renderWords();}});
+$('#fQ').addEventListener('input',renderWords); $('#fCat').addEventListener('change',renderWords);
+$('#wBody').addEventListener('click',e=>{const b=e.target.closest('[data-say]'); if(b) say(b.dataset.say,true);});
+
+/* ---------- toast ---------- */
+let tt; function toast(m){let t=$('.toast'); if(!t){t=document.createElement('div');t.className='toast';document.body.appendChild(t);} t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600);}
+
+window.__szia={WORDS,pick,record,level,status,S:()=>S,distractors};
+show('home');
+}
+</script>
+</body>
+</html>
