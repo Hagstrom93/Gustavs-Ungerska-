@@ -4,230 +4,284 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Szia – ungerska glosor</title>
-<meta name="claude:search" content="En glosapp för att lära sig ungerska från svenska. Man övar tio ord i taget genom att para ihop ord eller välja rätt av fyra alternativ, i kategorier som vardag, siffror och mat. Appen repeterar svåra ord oftare, anpassar nivån och visar statistik och en ordlista. Liknar en flashcard- eller Duolingo-liknande ordtränare i rött, vitt och grönt.">
+<meta name="claude:search" content="En glosapp för att lära sig ungerska från svenska. Man övar tio ord i taget genom att para ihop ord, välja rätt av fyra alternativ, lyssna, eller köra oändligt och på tid, i kategorier som vardag, siffror och mat. Appen repeterar svåra ord oftare, anpassar nivån och visar statistik och en ordlista. Spelkänsla i paprikarött, grönt och gult med ungerska folkkonstblommor.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="theme-color" content="#c8102e">
+<meta name="theme-color" content="#d7263d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Szia">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#141011);--ink:light-dark(#1b1416,#f6eff0);--mute:light-dark(#6d6265,#b3a6a9);
---card:light-dark(#f6f1f1,#221a1c);--line:light-dark(#e6dcdd,#3a2d30);
---red:#c8102e;--red2:light-dark(#a50d26,#e0314c);--redsoft:light-dark(#fde8eb,#3a1820);
---green:#2e7d4f;--green2:light-dark(#246b42,#4fc07f);--greensoft:light-dark(#e3f4ea,#163322);
---gold:#e8a317;--on:#fff}
+--bg:light-dark(#fffaf5,#151119);--ink:light-dark(#22182a,#f7f0f4);--mute:light-dark(#76687a,#b4a7b6);
+--card:light-dark(#ffffff,#211a26);--soft:light-dark(#f6ece6,#2a2130);--line:light-dark(#eadcd5,#3a2f40);--edge:light-dark(#e2d1c9,#0d0a10);
+--red:#d7263d;--red-d:#a8152a;--redsoft:light-dark(#ffe3e6,#40161f);
+--green:#1f8a52;--green-d:#14663b;--greensoft:light-dark(#dcf5e6,#14301f);--green2:light-dark(#14663b,#5fd394);
+--gold:#f2b33d;--gold-d:#c78a17;--goldsoft:light-dark(#fff1d2,#3a2d12);
+--red2:light-dark(#b81a30,#ff6b7d);
+--hf:Fredoka,"Nunito",system-ui,sans-serif;--bf:Nunito,system-ui,-apple-system,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,.big{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
-h2{font-size:22px;margin-bottom:12px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--bf);font-weight:600;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:var(--hf);font-weight:700;line-height:1.05;margin:0;letter-spacing:-.3px}
+h2{font-size:23px;margin:28px 0 12px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wrap{max-width:860px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.note{font-size:13px;color:var(--mute);font-weight:600}
+.danger{color:var(--red2);font-weight:700}
 
-/* top */
-.top{background:var(--red);color:var(--on);padding-top:env(safe-area-inset-top,0px)}
-.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
-.logo{font:800 24px/1 Rubik,sans-serif;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
-.flag{width:26px;height:18px;border-radius:3px;background:linear-gradient(#c8102e 0 33.3%,#fff 33.3% 66.6%,#2e7d4f 66.6%);box-shadow:0 0 0 1.5px #fff}
-.chips{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.chip{background:rgba(255,255,255,.16);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;white-space:nowrap}
-nav{background:var(--red);border-bottom:1px solid rgba(0,0,0,.1)}
-nav .wrap{display:flex;gap:4px}
-nav button{color:#ffd9de;padding:12px 14px 13px;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
-nav button[aria-current=true]{color:#fff;border-color:#fff}
+/* topp */
+.top{background:var(--red);color:#fff;padding-top:env(safe-area-inset-top,0px);position:relative;z-index:2}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:radial-gradient(circle at 12px 0,var(--red) 11px,transparent 12px) 0 0/24px 12px repeat-x}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:58px}
+.logo{font:700 27px/1 var(--hf);display:flex;align-items:center;gap:9px}
+.logo svg{width:30px;height:30px}
+.lvlchip{margin-left:auto;background:rgba(255,255,255,.18);border-radius:99px;padding:6px 13px;font-size:13px;font-weight:800;white-space:nowrap}
 
-main{padding-block:22px 60px}
-.view[hidden]{display:none}
+/* bottenmeny */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px 8px;font-size:12px;font-weight:800;color:var(--mute);min-height:58px}
+nav svg{width:25px;height:25px}
+nav button[aria-current=true]{color:var(--red)}
+main{padding-block:26px 120px}
+body.playing nav{display:none}
+body.playing main{padding-bottom:40px}
 
 /* hero */
-.hero{background:var(--card);border-radius:20px;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:22px}
-.hero h1{font-size:clamp(28px,6vw,40px)}
-.hero p{margin:8px 0 0;color:var(--mute)}
-.ring{width:92px;height:92px}
-.rec{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.btn{background:var(--red);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;min-height:48px;font-family:Rubik,sans-serif;font-size:16px}
-.btn:active{transform:scale(.98)}
-.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
-.btn.green{background:var(--green)}
+.hero{position:relative;overflow:hidden;background:var(--red);color:#fff;border-radius:26px;padding:24px 22px 22px;min-height:250px}
+.hero .txt{position:relative;z-index:1;max-width:min(62%,420px)}
+.hero h1{font-size:clamp(34px,8vw,48px)}
+.hero p{margin:10px 0 0;color:#ffe1e5;font-size:15px}
+.hero .art{position:absolute;right:-18px;top:-10px;width:min(52%,330px);height:calc(100% + 20px)}
+.hstats{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.hstats span{background:rgba(255,255,255,.17);border-radius:99px;padding:5px 12px;font-size:13px;font-weight:800;white-space:nowrap}
+.rec{position:relative;z-index:1;margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rec .note{color:#ffe1e5}
 
-.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;flex-wrap:wrap}
-.seg button{padding:9px 14px;border-radius:10px;font-weight:600;min-height:40px;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
-.opts label{font-size:13px;color:var(--mute);display:block;margin-bottom:4px;font-weight:600}
-
-.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
-.cat{background:var(--card);border-radius:16px;padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px;transition:transform .12s}
-.cat:hover{transform:translateY(-2px)}
-.cat b{font:700 17px/1.15 Rubik,sans-serif}
-.cat small{color:var(--mute);font-size:13px}
-.cat.special{background:var(--red);color:#fff}.cat.special small{color:#ffd9de}
-.cat.hard{background:var(--redsoft)}
-.bar{height:7px;border-radius:9px;background:var(--line);overflow:hidden;display:flex;margin-top:auto}
-.bar i{display:block;height:100%}
-.bar .k{background:var(--green)}.bar .l{background:var(--gold)}.bar .h{background:var(--red)}
-.cat.special .bar{background:rgba(255,255,255,.25)}.cat.special .bar .k{background:#fff}
-
-/* play */
-.playhead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.playhead h2{margin:0;font-size:20px}
-.playhead .x{margin-left:auto}
-.prog{height:8px;background:var(--card);border-radius:9px;overflow:hidden;margin-bottom:20px}
-.prog i{display:block;height:100%;background:var(--green);transition:width .3s}
-.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card)}
-.iconbtn svg{width:22px;height:22px}
-
-.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.col{display:grid;gap:8px;align-content:start}
-.colh{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:2px}
-.tile{background:var(--card);border-radius:12px;padding:11px 12px;min-height:50px;text-align:left;font-weight:600;font-size:16px;line-height:1.25;transition:background .15s,transform .15s,opacity .3s;overflow-wrap:anywhere}
-.tile.hu{font-family:Rubik,sans-serif;font-weight:500}
-.tile.sel{background:var(--ink);color:var(--bg)}
-.tile.ok{background:var(--greensoft);color:var(--green2);opacity:.55;pointer-events:none}
-.tile.bad{background:var(--red);color:#fff;animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-
-.qcard{background:var(--red);color:#fff;border-radius:22px;padding:28px 20px;text-align:center;margin-bottom:16px;position:relative}
-.qcard .ask{font-size:14px;color:#ffd9de;font-weight:600}
-.qcard .big{font-size:clamp(32px,8vw,48px);margin:10px 0 4px;overflow-wrap:anywhere}
-.qcard .say{position:absolute;right:12px;top:12px;background:rgba(255,255,255,.18);color:#fff}
-.playbig{display:inline-flex;align-items:center;gap:12px;background:#fff;color:var(--red);border-radius:99px;padding:14px 26px 14px 20px;font:700 20px/1.1 Rubik,sans-serif;min-height:64px}
-.playbig svg{width:34px;height:34px;flex:none}
-.playbig.shown{font-size:clamp(24px,6vw,36px)}
-.quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:18px}
-.qk{background:var(--green);color:#fff;border-radius:18px;padding:18px 16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:130px}
-.qk.alt{background:var(--ink);color:var(--bg)}
-.qk b{font:800 24px/1.05 Rubik,sans-serif}
-.qk small{font-size:14px;opacity:.85}
-.qk em{font-style:normal;font-size:13px;font-weight:600;margin-top:auto;opacity:.9}
-.qk:active{transform:scale(.98)}
-.qcard .tag{display:inline-block;margin-top:6px;font-size:12px;background:rgba(255,255,255,.18);border-radius:99px;padding:3px 10px}
-.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.choice{background:var(--card);border-radius:14px;padding:16px 12px;min-height:64px;font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.choice.ok{background:var(--green);color:#fff}
-.choice.bad{background:var(--red);color:#fff;animation:shake .35s}
-.choice:disabled{cursor:default}
-.feedback{min-height:56px;margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
-.feedback p{margin:0;font-weight:600}
-
-/* result */
-.score{display:flex;align-items:center;gap:20px;background:var(--card);border-radius:20px;padding:20px;margin-bottom:18px;flex-wrap:wrap}
-.score .big{font-size:56px;color:var(--green2)}
-.score p{margin:4px 0 0;color:var(--mute)}
-.rlist{display:grid;gap:6px;margin-bottom:20px}
-.rrow{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--card)}
-.rrow .m{font-weight:800;font-size:18px}
-.rrow.y .m{color:var(--green2)}.rrow.n{background:var(--redsoft)}.rrow.n .m{color:var(--red2)}
-.rrow .hu{font-family:Rubik,sans-serif;font-weight:500}
-.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
-.pill.new{background:var(--gold);color:#1b1416}.pill.known{background:var(--greensoft);color:var(--green2)}.pill.learning{background:light-dark(#fdf1d8,#3a2e12);color:light-dark(#8a5d00,#f0c25a)}.pill.hard{background:var(--redsoft);color:var(--red2)}
+/* knappar */
+.btn{--c:var(--red);--d:var(--red-d);background:var(--c);color:#fff;border-radius:16px;padding:12px 20px;font:700 17px/1.1 var(--hf);min-height:50px;box-shadow:0 4px 0 var(--d);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--d)}
+.btn.green{--c:var(--green);--d:var(--green-d)}
+.btn.white{--c:#fff;--d:#f0bcc3;color:var(--red)}
+.btn.alt{--c:var(--card);--d:var(--edge);color:var(--ink);border:2px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 
-/* stats */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-bottom:26px}
-.kpi{background:var(--card);border-radius:16px;padding:14px}
+/* lägen */
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mode{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 10px 11px;text-align:left;display:flex;flex-direction:column;gap:3px;box-shadow:0 4px 0 var(--edge);transition:transform .08s,box-shadow .08s,background .15s;min-height:104px}
+.mode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.mode svg{width:34px;height:34px;margin-bottom:4px}
+.mode b{font:700 17px/1.1 var(--hf)}
+.mode small{font-size:12px;color:var(--mute);line-height:1.3}
+.mode[aria-pressed=true]{background:var(--redsoft);border-color:var(--red);box-shadow:0 4px 0 var(--red)}
+.mode[aria-pressed=true] small{color:var(--red2)}
+.prefs{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px}
+.prefs label{font-size:13px;color:var(--mute);font-weight:800;margin-right:6px}
+.seg{display:inline-flex;background:var(--soft);border-radius:14px;padding:4px;gap:3px;flex-wrap:wrap}
+.seg button{padding:8px 12px;border-radius:10px;font-weight:800;font-size:14px;min-height:38px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 0 var(--edge)}
+
+/* kategorier */
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+.cat{--c:var(--red);position:relative;overflow:hidden;background:var(--c);color:#fff;border-radius:20px;padding:15px 15px 13px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:122px;box-shadow:0 5px 0 color-mix(in srgb,var(--c) 65%,#000);transition:transform .08s,box-shadow .08s}
+.cat:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--c) 65%,#000)}
+.cat b{font:700 20px/1.1 var(--hf);position:relative}
+.cat small{font-size:13px;opacity:.85;position:relative}
+.cat .orn{position:absolute;right:-16px;top:-14px;width:78px;height:78px;opacity:.22}
+.cat .cbar{margin-top:auto;position:relative;height:8px;border-radius:9px;background:rgba(0,0,0,.18);overflow:hidden;display:flex}
+.cat .cbar i{display:block;height:100%;background:#fff}.cat .cbar i.l{background:rgba(255,255,255,.45)}
+.cat em{font-style:normal;font-size:12px;font-weight:800;margin-top:6px;position:relative;opacity:.9}
+
+/* spel */
+.playhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.playhead h2{margin:0;font-size:20px}
+.playhead .note{margin-left:auto;font-size:15px;color:var(--ink);font-weight:800;white-space:nowrap}
+.iconbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);flex:none}
+.iconbtn svg{width:22px;height:22px}
+.prog{height:12px;background:var(--soft);border-radius:9px;overflow:hidden;margin-bottom:20px}
+.prog i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .3s;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+
+.tile,.choice{background:var(--card);border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--edge);font-weight:800;transition:transform .08s,box-shadow .08s,background .15s,opacity .3s;overflow-wrap:anywhere}
+.tile:active,.choice:active{transform:translateY(3px);box-shadow:0 1px 0 var(--edge)}
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.col{display:grid;gap:9px;align-content:start}
+.colh{font-size:13px;color:var(--mute);font-weight:800}
+.tile{padding:11px 12px;min-height:52px;text-align:left;font-size:16px;line-height:1.25}
+.tile.hu{font-family:var(--hf);font-weight:600;font-size:17px}
+.tile.sel{background:var(--goldsoft);border-color:var(--gold);box-shadow:0 4px 0 var(--gold-d)}
+.tile.ok{background:var(--greensoft);border-color:var(--green);color:var(--green2);box-shadow:none;transform:translateY(3px);opacity:.5;pointer-events:none}
+.tile.bad,.choice.bad{background:var(--redsoft);border-color:var(--red);color:var(--red2);box-shadow:0 4px 0 var(--red);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.qcard{position:relative;overflow:hidden;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:30px 20px 26px;text-align:center;margin-bottom:16px;box-shadow:0 5px 0 var(--edge)}
+.qcard .orn{position:absolute;width:86px;height:86px;opacity:.9}
+.qcard .o1{left:-26px;top:-26px;color:var(--red)}.qcard .o2{right:-26px;bottom:-26px;color:var(--green)}
+.qcard .ask{font-size:14px;color:var(--mute);font-weight:800;position:relative}
+.qcard .big{font-size:clamp(34px,9vw,50px);margin:12px 0 4px;overflow-wrap:anywhere;position:relative}
+.qcard .say{position:absolute;right:12px;top:12px;z-index:1}
+.qcard .tag{position:relative;display:inline-block;margin-top:8px;font-size:12px;font-weight:800;background:var(--goldsoft);color:light-dark(#8a5d00,#f0c25a);border-radius:99px;padding:3px 11px}
+.choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.choice{padding:16px 12px;min-height:70px;font-size:18px;line-height:1.2}
+.choice[lang=hu]{font-family:var(--hf);font-weight:600;font-size:19px}
+.choice.ok{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.choice.bad{opacity:.75}
+.choice.hint{animation:pulse 1s infinite}
+@keyframes pulse{50%{border-color:var(--green);box-shadow:0 4px 0 var(--green)}}
+.choice:disabled{cursor:default}
+.feedback{min-height:58px;margin-top:14px;display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.feedback p{margin:0;font-weight:800;font-size:16px}
+.playbig{display:inline-flex;align-items:center;gap:12px;background:var(--red);color:#fff;border-radius:99px;padding:15px 28px 15px 22px;font:700 20px/1.1 var(--hf);min-height:66px;box-shadow:0 5px 0 var(--red-d)}
+.playbig:active{transform:translateY(3px);box-shadow:0 2px 0 var(--red-d)}
+.playbig svg{width:34px;height:34px;flex:none}
+.playbig.shown{font-size:clamp(24px,6vw,36px);background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+
+/* resultat */
+.score{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;background:var(--green);color:#fff;border-radius:26px;padding:24px 22px;margin-bottom:18px;flex-wrap:wrap}
+.score.meh{background:var(--gold);color:#2a1d05}.score.low{background:var(--red)}
+.score .disc{width:104px;height:104px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none;position:relative;z-index:1}
+.score .big{font-size:38px}
+.score h2{margin:0;font-size:26px}
+.score p{margin:6px 0 0;opacity:.9}
+.score>div:last-of-type{position:relative;z-index:1;flex:1 1 200px}
+.score .orn{position:absolute;right:-30px;bottom:-34px;width:150px;height:150px;opacity:.18}
+.rlist{display:grid;gap:7px;margin-bottom:20px}
+.rrow{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.rrow .m{font-weight:800;font-size:18px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--greensoft);color:var(--green2)}
+.rrow.n{border-color:color-mix(in srgb,var(--red) 35%,var(--line))}.rrow.n .m{background:var(--redsoft);color:var(--red2)}
+.rrow .hu{font-family:var(--hf);font-weight:600;font-size:17px}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;white-space:nowrap}
+.pill.new{background:var(--gold);color:#2a1d05}.pill.known{background:var(--greensoft);color:var(--green2)}.pill.learning{background:var(--goldsoft);color:light-dark(#8a5d00,#f0c25a)}.pill.hard{background:var(--redsoft);color:var(--red2)}
+
+/* statistik */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.kpi{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px}
 .kpi .big{font-size:34px}
 .kpi small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
-.kpi.main{background:var(--red);color:#fff}.kpi.main small{color:#ffd9de}
-.sect{margin-bottom:30px}
-.chart{display:flex;align-items:flex-end;gap:5px;height:150px;padding-top:18px;border-bottom:1px solid var(--line)}
+.kpi.main{background:var(--green);border-color:var(--green);color:#fff}.kpi.main small{color:#d9f6e5}
+.kpi.k2{background:var(--goldsoft);border-color:transparent}.kpi.k3{background:var(--redsoft);border-color:transparent}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .k{background:var(--green)}.bar .l{background:var(--gold)}.bar .h{background:var(--red)}
+.chart{display:flex;align-items:flex-end;gap:5px;height:160px;padding-top:20px;border-bottom:2px solid var(--line)}
 .chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
-.chart i{display:block;width:100%;max-width:30px;background:var(--red);border-radius:5px 5px 0 0;min-height:2px}
+.chart i{display:block;width:100%;max-width:30px;background:var(--red);border-radius:8px 8px 0 0;min-height:3px}
 .chart i.z{background:var(--line)}
-.chart span{position:absolute;top:-2px;font-size:11px;color:var(--mute);transform:translateY(-100%)}
-.chartx{display:flex;gap:5px;margin-top:5px}
+.chart span{position:absolute;top:-2px;font-size:11px;color:var(--mute);transform:translateY(-100%);font-weight:800}
+.chartx{display:flex;gap:5px;margin-top:6px}
 .chartx span{flex:1;text-align:center;font-size:11px;color:var(--mute)}
 .catrow{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) 64px;gap:12px;align-items:center;padding:7px 0}
-.catrow .bar{height:12px;margin:0}
+.catrow .bar{height:14px}
 .catrow em{font-style:normal;font-size:13px;color:var(--mute);text-align:right}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:8px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.lvl{background:var(--card);border-radius:16px;padding:16px}
-.lvl .bar{height:10px;margin-top:10px}
-.lvl p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.lvl{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.lvl b{font:700 21px var(--hf)}
+.lvl .bar{margin-top:12px}
+.lvl p{margin:8px 0 0;color:var(--mute);font-size:14px}
 .tips{margin:0;padding-left:20px;color:var(--mute)}
 .tips li{margin-bottom:6px}
+.syncform{display:grid;gap:6px;max-width:520px}
+.syncform label{font-size:13px;color:var(--mute);font-weight:800;margin-top:6px}
+input,select,textarea{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-height:46px}
+.syncform input{width:100%}
+#syncStatus.ok{color:var(--green2)}#syncStatus.err{color:var(--red2)}
+.howto{margin-top:14px;background:var(--soft);border-radius:16px;padding:12px 16px}
+.howto summary{cursor:pointer;font-weight:800;min-height:28px}
+.howto ol{padding-left:20px;margin:10px 0}.howto li{margin-bottom:6px}
 
-/* words */
+/* ordlista */
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-input[type=search],select{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
 input[type=search]{flex:1 1 200px}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse}
-th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:800;padding:8px 10px;border-bottom:2px solid var(--line)}
 td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.hu{font-family:Rubik,sans-serif;font-weight:500}
-td .say2{width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;background:var(--card);vertical-align:middle;margin-left:6px}
+td.hu{font-family:var(--hf);font-weight:600;font-size:17px}
+td .say2{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;background:var(--soft);vertical-align:middle;margin-left:6px}
 td .say2 svg{width:17px;height:17px}
 .count{color:var(--mute);font-size:14px;margin-bottom:8px}
-.danger{color:var(--red2);font-weight:600}
-.note{font-size:13px;color:var(--mute)}
-.syncform{display:grid;gap:6px;max-width:520px}
-.syncform label{font-size:13px;color:var(--mute);font-weight:600;margin-top:6px}
-.syncform input{font:inherit;font-size:16px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
-#syncStatus.ok{color:var(--green2);font-weight:600}#syncStatus.err{color:var(--red2);font-weight:600}
-.howto{margin-top:14px;background:var(--card);border-radius:14px;padding:12px 16px}
-.howto summary{cursor:pointer;font-weight:600;min-height:28px}
-.howto ol{padding-left:20px;margin:10px 0}.howto li{margin-bottom:6px}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 17px;border-radius:14px;font-weight:800;z-index:9;max-width:90vw}
+
 @media(max-width:600px){
- .hero{grid-template-columns:1fr}.ring{display:none}
- table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px;font-family:Inter,sans-serif;font-weight:400}
- .chips .chip.opt{display:none}
- .rrow{grid-template-columns:24px minmax(0,1fr) auto}.rrow .sv{grid-column:2}.rrow .hu{grid-column:2}.rrow .pill{grid-row:1/3;grid-column:3}
- .rrow .m{grid-row:1/3}
+ .hero{min-height:0;padding:22px 18px 20px}
+ .hero .txt{max-width:60%}
+ .hero .art{width:50%;right:-34px;top:0;height:100%}
+ .cat{min-height:112px;padding:13px 13px 12px}.cat b{font-size:18px}
+ .modes{gap:8px}.mode{padding:11px 9px 10px;min-height:96px}.mode small{display:none}.mode b{font-size:15px}
+ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px;font-family:var(--bf);font-weight:700}
+ .rrow{grid-template-columns:30px minmax(0,1fr) auto}.rrow .sv,.rrow .hu{grid-column:2}.rrow .pill{grid-row:1/3;grid-column:3}.rrow .m{grid-row:1/3}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <symbol id="flower" viewBox="-50 -50 100 100">
+   <g fill="currentColor">
+    <path id="pt" d="M0-9C12-20 12-38 0-48C-12-38-12-20 0-9Z"/>
+    <use href="#pt" transform="rotate(45)"/><use href="#pt" transform="rotate(90)"/><use href="#pt" transform="rotate(135)"/>
+    <use href="#pt" transform="rotate(180)"/><use href="#pt" transform="rotate(225)"/><use href="#pt" transform="rotate(270)"/><use href="#pt" transform="rotate(315)"/>
+    <circle r="12"/>
+   </g>
+   <circle r="6" fill="#fff" opacity=".55"/>
+  </symbol>
+  <symbol id="tulip" viewBox="0 0 60 100">
+   <path d="M30 98V48" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>
+   <path d="M30 76C15 72 7 61 5 47 18 51 27 60 30 76ZM30 76C45 72 53 61 55 47 42 51 33 60 30 76Z" fill="currentColor" opacity=".75"/>
+   <path d="M30 54C12 52 8 30 13 10 20 19 25 22 30 11 35 22 40 19 47 10 52 30 48 52 30 54Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="heart" viewBox="0 0 40 36"><path d="M20 35C8 26 0 19 0 10 0 4 5 0 10 0c4 0 8 3 10 6 2-3 6-6 10-6 5 0 10 4 10 10 0 9-8 16-20 25Z" fill="currentColor"/></symbol>
+ </defs>
+</svg>
+
 <header class="top"><div class="wrap">
- <div class="logo"><span class="flag" aria-hidden="true"></span>Szia!</div>
- <div class="chips"><span class="chip" id="chipLvl">Nivå 1</span><span class="chip" id="chipStreak">0 dagar i rad</span><span class="chip opt" id="chipToday">0 svar idag</span></div>
+ <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#flower" style="color:#fff"/></svg>Szia!</div>
+ <span class="lvlchip" id="chipLvl">Nivå 1</span>
 </div></header>
-<nav><div class="wrap" role="tablist">
- <button data-v="home" aria-current="true">Öva</button>
- <button data-v="stats">Statistik</button>
- <button data-v="words">Ordlista</button>
-</div></nav>
 
 <main class="wrap">
- <!-- HOME -->
+ <!-- START -->
  <section class="view" id="v-home">
   <div class="hero">
-   <div>
+   <svg class="art" viewBox="0 0 300 260" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">
+    <use href="#tulip" x="18" y="118" width="64" height="120" style="color:#ffd36b"/>
+    <use href="#tulip" x="222" y="128" width="58" height="112" style="color:#7fe0a8"/>
+    <use href="#flower" x="70" y="22" width="190" height="190" style="color:#fff"/>
+    <use href="#flower" x="128" y="80" width="74" height="74" style="color:var(--gold)"/>
+    <use href="#flower" x="20" y="40" width="54" height="54" style="color:#ffb3bd"/>
+    <use href="#heart" x="236" y="54" width="40" height="36" style="color:#7fe0a8"/>
+    <use href="#heart" x="94" y="214" width="30" height="27" style="color:#ffd36b"/>
+    <circle cx="210" cy="232" r="7" fill="#fff" opacity=".7"/><circle cx="40" cy="108" r="5" fill="#ffd36b"/><circle cx="280" cy="112" r="6" fill="#fff" opacity=".6"/>
+   </svg>
+   <div class="txt">
     <h1 id="greet">Jó reggelt!</h1>
-    <p id="heroText">Tio ord i taget. Svåra ord kommer tillbaka oftare, och nya ord dyker upp i din takt.</p>
+    <p id="heroText">Tio ord i taget. Svåra ord kommer tillbaka oftare.</p>
+    <div class="hstats"><span id="hKnown">0 ord kan du</span><span id="chipStreak">0 dagar i rad</span><span id="chipToday">0 svar idag</span></div>
     <div class="rec" id="rec"></div>
    </div>
-   <svg class="ring" viewBox="0 0 100 100" id="ring" aria-hidden="true"></svg>
   </div>
 
-  <h2>Snabbspel</h2>
-  <div class="quick">
-   <button class="qk" data-fast="endless"><b>Oändligt</b><small>Nya ord hela tiden. Bara klicka, ingen väntan.</small><em id="bestEndless"></em></button>
-   <button class="qk alt" data-fast="timed"><b>60 sekunder</b><small>Så många rätt du hinner på en minut.</small><em id="bestTimed"></em></button>
+  <h2>Hur vill du öva?</h2>
+  <div class="modes" id="segMode">
+   <button class="mode" data-mode="match"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="15" height="11" rx="4" fill="var(--red)"/><rect x="22" y="22" width="15" height="11" rx="4" fill="var(--green)"/><path d="M18 12.5h4a3 3 0 0 1 3 3V22" stroke="var(--gold)" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><b>Para ihop</b><small>Matcha tio ord</small></button>
+   <button class="mode" data-mode="quiz"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="15" height="15" rx="4" fill="var(--green)"/><rect x="22" y="3" width="15" height="15" rx="4" fill="var(--line)"/><rect x="3" y="22" width="15" height="15" rx="4" fill="var(--line)"/><rect x="22" y="22" width="15" height="15" rx="4" fill="var(--line)"/><path d="M6.5 10.5l3 3 5.5-6" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Fyrval</b><small>Välj rätt av fyra</small></button>
+   <button class="mode" data-mode="listen"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="var(--red)"/><path d="M11 17v6h5l6 5V12l-6 5h-5z" fill="#fff"/><path d="M26 16a6 6 0 0 1 0 8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg><b>Lyssna</b><small>Hör ordet, välj betydelsen</small></button>
+   <button class="mode" data-mode="mixed"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 12h7c7 0 9 16 16 16h6M5 28h7c3 0 5-3 6.5-6M23 15.5c1.5-2 3-3.5 5-3.5h6" stroke="var(--gold)" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M31 7l5 5-5 5M31 23l5 5-5 5" stroke="var(--gold-d)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Blanda</b><small>Lite av allt</small></button>
+   <button class="mode" data-mode="endless"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 20c-4-5-7-8-11-8a8 8 0 0 0 0 16c4 0 7-3 11-8s7-8 11-8a8 8 0 0 1 0 16c-4 0-7-3-11-8z" stroke="var(--green)" stroke-width="4.2" fill="none"/></svg><b>Oändligt</b><small id="mdEndless">Ord efter ord, utan slut</small></button>
+   <button class="mode" data-mode="timed"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="15" fill="var(--gold)"/><rect x="16" y="2" width="8" height="5" rx="2" fill="var(--gold-d)"/><path d="M20 22V13" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><path d="M20 22l6 4" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg><b>60 sekunder</b><small id="mdTimed">Så många rätt du hinner</small></button>
   </div>
-  <p class="note" style="margin:-8px 0 22px">Snabbspelen blandar alla kategorier. Vill du köra en kategori: välj Oändligt eller 60 sekunder under Läge och tryck på kategorin.</p>
-
-  <div class="opts">
-   <div><label>Läge</label>
-    <div class="seg" id="segMode">
-     <button data-mode="match">Para ihop</button>
-     <button data-mode="quiz">Fyrval</button>
-     <button data-mode="listen">Lyssna</button>
-     <button data-mode="mixed">Blanda</button>
-     <button data-mode="endless">Oändligt</button>
-     <button data-mode="timed">60 sekunder</button>
-    </div></div>
-   <div id="dirBox"><label>Riktning (fyrval)</label>
+  <div class="prefs">
+   <div id="dirBox"><label>Riktning</label>
     <div class="seg" id="segDir">
      <button data-dir="mix">Blandat</button>
-     <button data-dir="sv">Svenska → ungerska</button>
-     <button data-dir="hu">Ungerska → svenska</button>
+     <button data-dir="sv">Sv → Hu</button>
+     <button data-dir="hu">Hu → Sv</button>
     </div></div>
    <div><label>Uttal</label>
     <div class="seg" id="segSound">
@@ -238,12 +292,12 @@ td .say2 svg{width:17px;height:17px}
 
   <h2>Välj kategori</h2>
   <div class="cats" id="cats"></div>
-  <p class="note" id="voiceNote" hidden>Ingen ungersk röst hittades på enheten, så uttal är avstängt. På iPhone: Inställningar → Hjälpmedel → Uppläst innehåll → Röster → Ungerska.</p>
+  <p class="note" id="voiceNote" hidden style="margin-top:14px">Ingen ungersk röst hittades på enheten, så uttal och lyssningsläget är avstängda. På iPhone: Inställningar → Hjälpmedel → Uppläst innehåll → Röster → Ungerska.</p>
  </section>
 
- <!-- MATCH -->
+ <!-- PARA IHOP -->
  <section class="view" id="v-match" hidden>
-  <div class="playhead"><h2 id="mTitle">Para ihop</h2><button class="iconbtn x" data-act="quit" aria-label="Avsluta rundan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="playhead"><button class="iconbtn" data-act="quit" aria-label="Avsluta rundan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="mTitle">Para ihop</h2></div>
   <div class="prog"><i id="mProg" style="width:0"></i></div>
   <div class="match">
    <div class="col" id="colHu"><div class="colh">Ungerska</div></div>
@@ -252,12 +306,14 @@ td .say2 svg{width:17px;height:17px}
   <p class="note" style="margin-top:14px">Tryck på ett ord och sedan på dess översättning.</p>
  </section>
 
- <!-- QUIZ -->
+ <!-- FYRVAL -->
  <section class="view" id="v-quiz" hidden>
-  <div class="playhead"><h2 id="qTitle">Fyrval</h2><span class="note" id="qNum"></span><button class="iconbtn x" data-act="quit" aria-label="Avsluta rundan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="playhead"><button class="iconbtn" data-act="quit" aria-label="Avsluta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="qTitle">Fyrval</h2><span class="note" id="qNum"></span></div>
   <div class="prog"><i id="qProg" style="width:0"></i></div>
   <div class="qcard">
-   <button class="iconbtn say" id="qSay" aria-label="Lyssna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+   <svg class="orn o1" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+   <svg class="orn o2" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower"/></svg>
+   <button class="iconbtn say" id="qSay" aria-label="Lyssna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
    <div class="ask" id="qAsk"></div>
    <div class="big" id="qWord"></div>
    <span class="tag" id="qTag" hidden>Nytt ord</span>
@@ -266,58 +322,63 @@ td .say2 svg{width:17px;height:17px}
   <div class="feedback"><p id="qFb"></p><button class="btn" id="qNext" hidden>Nästa</button></div>
  </section>
 
- <!-- RESULT -->
+ <!-- RESULTAT -->
  <section class="view" id="v-result" hidden>
-  <div class="score"><div class="big" id="rScore">8/10</div><div><h2 id="rHead" style="margin:0">Snyggt!</h2><p id="rSub"></p></div></div>
+  <div class="score" id="scoreBox">
+   <svg class="orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#flower" style="color:#fff"/></svg>
+   <div class="disc"><div class="big" id="rScore">8/10</div></div>
+   <div><h2 id="rHead">Snyggt!</h2><p id="rSub"></p></div>
+  </div>
+  <div class="row" style="margin-bottom:18px"><button class="btn green" id="rAgain">Kör igen</button><button class="btn alt" id="rHard" hidden>Öva på missarna</button><button class="btn alt" data-v="home">Till start</button></div>
   <div class="rlist" id="rList"></div>
-  <div class="row"><button class="btn" id="rAgain">Ny runda</button><button class="btn alt" id="rHard" hidden>Öva på missarna</button><button class="btn alt" data-v="home">Till start</button></div>
  </section>
 
- <!-- STATS -->
+ <!-- STATISTIK -->
  <section class="view" id="v-stats" hidden>
+  <h2 style="margin-top:4px">Dina framsteg</h2>
   <div class="kpis" id="kpis"></div>
-  <div class="sect"><h2>Din nivå</h2><div class="lvl" id="lvlBox"></div></div>
-  <div class="sect"><h2>Senaste 14 dagarna</h2><div class="chart" id="chart"></div><div class="chartx" id="chartx"></div></div>
-  <div class="sect"><h2>Per kategori</h2>
-   <div class="legend"><span><i style="background:var(--green)"></i>Kan</span><span><i style="background:var(--gold)"></i>Lär mig</span><span><i style="background:var(--red)"></i>Svåra</span><span><i style="background:var(--line)"></i>Inte sedda</span></div>
-   <div id="catStats"></div></div>
-  <div class="sect"><h2>Ord du har svårast med</h2><div class="rlist" id="hardList"></div></div>
-  <div class="sect"><h2>Så funkar inlärningen</h2>
-   <ul class="tips">
-    <li>Varje ord har en låda från 0 till 6. Rätt svar flyttar ordet upp en låda, fel svar skickar det tillbaka till låda 1.</li>
-    <li>Ju högre låda, desto längre tills ordet dyker upp igen: en minut, tio minuter, en timme, ett dygn, tre dagar, en vecka.</li>
-    <li>Ett ord räknas som <b>kan</b> först när du har svarat rätt på det med mellanrum, från låda 4 och uppåt. Att plugga samma ord tio gånger i rad ger inga extra poäng.</li>
-    <li>Varje runda blandar ord som är dags att repetera, ord du missat och några nya. Går det bra kommer fler nya ord; går det trögt kommer färre.</li>
-    <li>Nivån styr hur svåra de nya orden är och hur lika varandra svarsalternativen blir i fyrval.</li>
-   </ul></div>
-  <div class="sect" id="syncSect"><h2>Synka online</h2>
+  <h2>Din nivå</h2><div class="lvl" id="lvlBox"></div>
+  <h2>Senaste 14 dagarna</h2><div class="chart" id="chart"></div><div class="chartx" id="chartx"></div>
+  <h2>Per kategori</h2>
+  <div class="legend"><span><i style="background:var(--green)"></i>Kan</span><span><i style="background:var(--gold)"></i>Lär mig</span><span><i style="background:var(--red)"></i>Svåra</span><span><i style="background:var(--soft)"></i>Inte sedda</span></div>
+  <div id="catStats"></div>
+  <h2>Ord du har svårast med</h2><div class="rlist" id="hardList"></div>
+  <h2>Så funkar inlärningen</h2>
+  <ul class="tips">
+   <li>Varje ord har en låda från 0 till 6. Rätt svar flyttar ordet upp en låda, fel svar skickar det tillbaka till låda 1.</li>
+   <li>Ju högre låda, desto längre tills ordet dyker upp igen: en minut, tio minuter, en timme, ett dygn, tre dagar, en vecka.</li>
+   <li>Ett ord räknas som <b>kan</b> först när du har svarat rätt på det med mellanrum, från låda 4 och uppåt.</li>
+   <li>Varje runda blandar ord som är dags att repetera, ord du missat och några nya. Går det bra kommer fler nya ord; går det trögt kommer färre.</li>
+   <li>Nivån styr hur svåra de nya orden är och hur lika varandra svarsalternativen blir i fyrval.</li>
+  </ul>
+  <div id="syncSect"><h2>Synka online</h2>
    <p class="note" id="syncStatus">Inte kopplad. Framstegen finns bara i den här webbläsaren.</p>
    <div class="syncform">
     <label for="syRepo">Repo för framstegen</label>
-    <input id="syRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hagstrom93/gustavs-ungerska-data">
+    <input id="syRepo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hagstrom93/Gustavs-Ungerska-data">
     <label for="syTok">GitHub-token</label>
     <input id="syTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…">
    </div>
-   <div class="row" style="margin-top:12px"><button class="btn" id="syGo">Koppla och synka</button><button class="btn alt" id="syNow" hidden>Synka nu</button><button class="btn alt" id="syOff" hidden>Koppla från</button></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="syGo">Koppla och synka</button><button class="btn alt" id="syNow" hidden>Synka nu</button><button class="btn alt" id="syOff" hidden>Koppla från</button></div>
    <details class="howto"><summary>Så skapar du repo och token</summary>
     <ol>
-     <li>Skapa ett nytt <b>privat</b> repo på GitHub, t.ex. <code>gustavs-ungerska-data</code>.</li>
-     <li>Gå till github.com → din profil → Settings → Developer settings → Personal access tokens → <b>Fine-grained tokens</b> → Generate new token.</li>
-     <li>Repository access: <b>Only select repositories</b> → välj data-repot. Permissions → Repository → <b>Contents: Read and write</b>. Sätt gärna lång giltighetstid.</li>
+     <li>Skapa ett nytt <b>privat</b> repo på GitHub, t.ex. <code>Gustavs-Ungerska-data</code>.</li>
+     <li>Öppna github.com/settings/personal-access-tokens/new (Fine-grained token).</li>
+     <li>Repository access: <b>Only select repositories</b> → välj data-repot. Permissions → <b>Contents: Read and write</b>. Sätt gärna lång giltighetstid.</li>
      <li>Klistra in repo-namnet och token här och tryck Koppla och synka. Gör samma sak en gång på varje enhet.</li>
     </ol>
-    <p class="note">Token sparas bara i den här webbläsaren, aldrig i något repo. Framstegen hamnar i <code>progress.json</code> i data-repot.</p>
+    <p class="note">Token sparas bara i den här webbläsaren, aldrig i något repo. Framstegen hamnar i <code>progress.json</code> i data-repot och synkas efter varje runda.</p>
    </details>
   </div>
-  <div class="sect"><h2>Spara och flytta</h2>
-   <p class="note">Framstegen sparas i den här webbläsaren. Vill du byta enhet: exportera här och importera på den nya.</p>
-   <div class="row"><button class="btn alt" id="exp">Exportera framsteg</button><label class="btn alt" style="display:inline-flex;align-items:center">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn alt danger" id="reset">Nollställ allt</button></div>
-   <textarea id="expBox" hidden readonly style="width:100%;height:110px;margin-top:10px;font:13px monospace;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px"></textarea>
-  </div>
+  <h2>Spara och flytta</h2>
+  <p class="note">Säkerhetskopia som fil, om du vill.</p>
+  <div class="row"><button class="btn alt" id="exp">Exportera</button><label class="btn alt" style="display:inline-flex;align-items:center">Importera<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn alt danger" id="reset">Nollställ allt</button></div>
+  <textarea id="expBox" hidden readonly style="width:100%;height:110px;margin-top:10px;font:13px monospace"></textarea>
  </section>
 
- <!-- WORDS -->
+ <!-- ORDLISTA -->
  <section class="view" id="v-words" hidden>
+  <h2 style="margin-top:4px">Ordlista</h2>
   <div class="filters">
    <div class="seg" id="segF">
     <button data-f="all">Alla</button><button data-f="known">Kan</button><button data-f="learning">Lär mig</button><button data-f="hard">Svåra</button><button data-f="new">Nya</button>
@@ -329,6 +390,12 @@ td .say2 svg{width:17px;height:17px}
   <div class="scroll"><table class="stack"><thead><tr><th>Svenska</th><th>Ungerska</th><th>Kategori</th><th>Träff</th><th>Status</th></tr></thead><tbody id="wBody"></tbody></table></div>
  </section>
 </main>
+
+<nav><div class="wrap">
+ <button data-v="home" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/></svg>Öva</button>
+ <button data-v="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Statistik</button>
+ <button data-v="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>Ordlista</button>
+</div></nav>
 
 <script>
 {
@@ -352,6 +419,7 @@ const WORDS = [];
 for (const [k,[,,s]] of Object.entries(RAW)) for (const e of s.split(';')) { const [sv,hu,l]=e.split('='); WORDS.push({id:k+':'+sv,cat:k,sv,hu,l:+l}); }
 const BYID = Object.fromEntries(WORDS.map(w=>[w.id,w]));
 const CATNAME = Object.fromEntries(CATS.map(c=>[c.k,c.name]));
+const CATCOL = {vardag:'#d7263d',siffror:'#2d5bd7',mat:'#e8772a',familj:'#d6478f',farger:'#7b3fa0',tid:'#1a8f86',kropp:'#c8512c',hem:'#3c6e2f',verb:'#1f8a52',adj:'#b8830f',resa:'#2a7fc0',natur:'#4f7d1e'};
 
 /* ---------- lagring ---------- */
 const KEY='szia-glosor-v1';
@@ -443,6 +511,7 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 let view='home';
 function show(v){
  view=v; document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);
+ document.body.classList.toggle('playing',v==='match'||v==='quiz');
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v||(v!=='stats'&&v!=='words'&&b.dataset.v==='home')));
  if(v==='home') renderHome(); if(v==='stats') renderStats(); if(v==='words') renderWords();
  renderTop(); window.scrollTo(0,0);
@@ -465,35 +534,32 @@ function segSet(id,attr,val){document.querySelectorAll(id+' button').forEach(b=>
 function renderHome(){
  const h=new Date().getHours();
  $('#greet').textContent=h<10?'Jó reggelt!':h<18?'Jó napot!':'Jó estét!';
- $('#bestEndless').textContent=S.best?.endless?'Rekord: '+S.best.endless+' rätt':'';
- $('#bestTimed').textContent=S.best?.timed?'Rekord: '+S.best.timed+' rätt':'';
+ $('#mdEndless').textContent=S.best?.endless?'Rekord: '+S.best.endless+' rätt':'Ord efter ord, utan slut';
+ $('#mdTimed').textContent=S.best?.timed?'Rekord: '+S.best.timed+' rätt':'Så många rätt du hinner';
  segSet('#segMode','mode',S.set.mode); segSet('#segDir','dir',S.set.dir); segSet('#segSound','sound',S.set.sound);
- $('#dirBox').style.opacity=S.set.mode==='match'||S.set.mode==='listen'?.45:1;
+ $('#dirBox').style.opacity=S.set.mode==='match'||S.set.mode==='listen'?.4:1;
  const all=counts(WORDS), now=Date.now();
  const due=WORDS.filter(w=>{const s=st(w);return s&&s.d<=now}).length;
  const t=S.days[dkey()];
  $('#heroText').textContent= !Object.keys(S.p).length
-  ? 'Tio ord i taget. Börja med Vardag eller Blandat – svåra ord kommer tillbaka oftare och nya dyker upp i din takt.'
-  : `Du kan ${all.known} av ${WORDS.length} ord. ${t?.a?`Idag: ${t.a} svar, ${Math.round(t.c/t.a*100)} % rätt.`:'Inget övat idag än.'}`;
+  ? 'Tio ord i taget. Svåra ord kommer tillbaka oftare och nya dyker upp i din takt.'
+  : t?.a?`Idag: ${t.a} svar och ${Math.round(t.c/t.a*100)} % rätt.${t.c/t.a>=.7?' Ügyes!':''}`:'Dags för dagens glosor?';
+ $('#hKnown').textContent=all.known+' av '+WORDS.length+' ord kan du';
  // rekommendation
  let rec='';
- if(due>=5) rec=`<button class="btn green" data-start="due">Repetera ${Math.min(due,10)} ord som är dags</button>`;
- else if(all.hard>=4) rec=`<button class="btn green" data-start="hard">Öva på ${Math.min(all.hard,10)} svåra ord</button>`;
- else { const c=CATS.map(c=>({c,k:counts(poolFor(c.k))})).find(x=>x.k.new>0&&(x.k.known+x.k.learning)<x.k.new*3) || null; rec=`<button class="btn green" data-start="${c?c.c.k:'mix'}">Fortsätt: ${esc(c?c.c.name:'Blandat')}</button>`; }
+ if(due>=5) rec=`<button class="btn white" data-start="due">Repetera ${Math.min(due,10)} ord</button>`;
+ else if(all.hard>=4) rec=`<button class="btn white" data-start="hard">Öva på ${Math.min(all.hard,10)} svåra ord</button>`;
+ else { const c=CATS.map(c=>({c,k:counts(poolFor(c.k))})).find(x=>x.k.new>0&&(x.k.known+x.k.learning)<x.k.new*3) || null; rec=`<button class="btn white" data-start="${c?c.c.k:'mix'}">Fortsätt: ${esc(c?c.c.name:'Blandat')}</button>`; }
  $('#rec').innerHTML=rec+(due&&due<5?`<span class="note">${due} ord är dags att repetera</span>`:'');
- // ring
- const pct=all.known/WORDS.length, lp=(all.learning+all.hard)/WORDS.length, C=2*Math.PI*42;
- $('#ring').innerHTML=`<circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--gold)" stroke-width="10" stroke-dasharray="${(pct+lp)*C} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><circle cx="50" cy="50" r="42" fill="none" stroke="var(--green)" stroke-width="10" stroke-dasharray="${pct*C} ${C}" transform="rotate(-90 50 50)" stroke-linecap="round"/><text x="50" y="50" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="22" fill="var(--ink)">${all.known}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="var(--mute)">ord kan du</text>`;
  // kategorier
- const hard=all.hard;
- let html=`<button class="cat special" data-start="mix"><b>Blandat</b><small>Alla kategorier, slumpat</small>${barHTML(all)}</button>`;
- if(hard) html+=`<button class="cat hard" data-start="hard"><b>Svåra ord</b><small>${hard} ord du ofta missar</small>${barHTML({known:0,learning:0,hard,new:0})}</button>`;
- html+=CATS.map(c=>{const k=counts(poolFor(c.k)),t=poolFor(c.k).length;return `<button class="cat" data-start="${c.k}"><b>${esc(c.name)}</b><small>${esc(c.hu)} · ${k.known}/${t} kan</small>${barHTML(k)}</button>`}).join('');
+ const card=(key,name,sub,k,total,col,shape)=>{const t=total||1;return `<button class="cat" data-start="${key}" style="--c:${col}"><svg class="orn" viewBox="${{flower:'0 0 100 100',tulip:'0 0 60 100',heart:'0 0 40 36'}[shape]}" aria-hidden="true"><use href="#${shape}"/></svg><b>${esc(name)}</b><small>${esc(sub)}</small><em>${k.known} av ${total} kan</em><span class="cbar"><i style="width:${k.known/t*100}%"></i><i class="l" style="width:${(k.learning+k.hard)/t*100}%"></i></span></button>`};
+ let html=card('mix','Blandat','Alla kategorier',all,WORDS.length,'#22182a','flower');
+ if(all.hard) html+=card('hard','Svåra ord',all.hard+' ord du ofta missar',{known:0,learning:0,hard:all.hard},all.hard,'#a8152a','heart');
+ html+=CATS.map((c,i)=>{const p=poolFor(c.k);return card(c.k,c.name,c.hu,counts(p),p.length,CATCOL[c.k]||'#d7263d',i%3===1?'tulip':i%3===2?'heart':'flower')}).join('');
  $('#cats').innerHTML=html;
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-start]'); if(b) start(b.dataset.start);
- const f=e.target.closest('[data-fast]'); if(f) start('mix',f.dataset.fast);
  const m=e.target.closest('[data-mode]'); if(m){S.set.mode=m.dataset.mode;save();renderHome();}
  const d=e.target.closest('[data-dir]'); if(d){S.set.dir=d.dataset.dir;save();renderHome();}
  const so=e.target.closest('[data-sound]'); if(so){S.set.sound=+so.dataset.sound;save();renderHome(); if(S.set.sound) say('szia',true);}
@@ -602,8 +668,25 @@ function nextQ(){
 $('#qSay').addEventListener('click',()=>round?.q&&say(round.q.w.hu,true));
 $('#qWord').addEventListener('click',e=>{ if(e.target.closest('#qPlay')&&round?.q){ say(round.q.w.hu,true); }});
 $('#choices').addEventListener('click',e=>{
- const b=e.target.closest('.choice'); if(!b||!round||round.q.answered) return;
- const q=round.q; q.answered=true; const ok=b.dataset.id===q.w.id;
+ const b=e.target.closest('.choice'); if(!b||!round||round.q.answered||b.disabled) return;
+ const q=round.q, ok=b.dataset.id===q.w.id;
+ // snabbspel: fel = markeras, du måste välja rätt innan nästa ord
+ if(round.endless&&!ok){
+  b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); b.disabled=true;
+  if(!q.missed){ q.missed=true; record(q.w,false,'quiz'); round.res[q.w.id]=false; round.n++; round.run=0; if(round.mode==='endless') $('#qNum').textContent=round.right+' rätt · svit 0'; }
+  q.tries=(q.tries||0)+1;
+  if(q.tries>=2) document.querySelector(`.choice[data-id="${CSS.escape(q.w.id)}"]`)?.classList.add('hint');
+  $('#qFb').innerHTML='<span class="danger">Fel – välj rätt alternativ.</span>';
+  return;
+ }
+ if(round.endless&&ok&&q.missed){
+  q.answered=true; b.classList.remove('hint'); b.classList.add('ok');
+  document.querySelectorAll('.choice').forEach(c=>c.disabled=true);
+  $('#qFb').innerHTML=`${esc(q.w.sv)} = <b lang="hu">${esc(q.w.hu)}</b>`;
+  round.i++; setTimeout(()=>{ if(round&&view==='quiz'&&round.q===q) nextQ(); },550);
+  return;
+ }
+ q.answered=true;
  record(q.w,ok,'quiz'); round.res[q.w.id]=round.res[q.w.id]===false?false:ok;
  round.n++; if(ok){round.right++;round.run++;round.bestRun=Math.max(round.bestRun,round.run);} else round.run=0;
  if(round.mode==='endless') $('#qNum').textContent=round.right+' rätt · svit '+round.run;
@@ -638,6 +721,7 @@ function renderResult(){
  }
  $('#rList').innerHTML=list.map(w=>{const ok=round.res[w.id];const s=status(w);return `<div class="rrow ${ok?'y':'n'}"><span class="m">${ok?'✓':'✗'}</span><span class="sv">${esc(w.sv)}</span><span class="hu" lang="hu">${esc(w.hu)}</span><span class="pill ${s}">${round.fresh.has(w.id)?'Nytt':STLABEL[s]}</span></div>`}).join('');
  $('#rHard').hidden=right===n;
+ const ratio=n?right/n:0; $('#scoreBox').className='score'+(ratio>=.8?'':ratio>=.5?' meh':' low');
  show('result');
 }
 $('#rAgain').addEventListener('click',()=>start(round?.cat||'mix',round?.endless?round.mode:undefined));
@@ -655,7 +739,7 @@ function renderStats(){
  const all=counts(WORDS), days=Object.values(S.days), tot=days.reduce((a,d)=>a+d.a,0), cor=days.reduce((a,d)=>a+d.c,0), secs=days.reduce((a,d)=>a+(d.s||0),0);
  const lv=level();
  const k=[
-  ['main',all.known,'ord du kan'],['',all.learning,'ord du lär dig'],['',all.hard,'svåra ord'],['',all.new,'ord kvar att upptäcka'],
+  ['main',all.known,'ord du kan'],['k2',all.learning,'ord du lär dig'],['k3',all.hard,'svåra ord'],['',all.new,'ord kvar att upptäcka'],
   ['',tot?Math.round(cor/tot*100)+' %':'–','rätt totalt'],['',Math.round(acc()*100)+' %','rätt senaste 40 svaren'],
   ['',S.rounds,'rundor spelade'],['',tot,'svar totalt'],['',streak(),'dagar i rad'],['',secs<3600?Math.round(secs/60)+' min':(secs/3600).toFixed(1).replace('.',',')+' h','tid övad'],
   ['',S.best?.timed||0,'rekord på 60 sekunder'],['',S.best?.run||0,'längsta svit i rad']
@@ -663,7 +747,7 @@ function renderStats(){
  $('#kpis').innerHTML=k.map(([c,v,l])=>`<div class="kpi ${c}"><div class="big">${esc(v)}</div><small>${l}</small></div>`).join('');
  // nivå
  const next=lv===1?{need:'15 ord du kan (eller 40 sedda) och minst 70 % rätt',have:Math.min(1,Math.max(all.known/15,Object.keys(S.p).length/40))}:lv===2?{need:'60 ord du kan och minst 80 % rätt',have:Math.min(1,all.known/60)}:null;
- $('#lvlBox').innerHTML=`<b style="font:700 20px Rubik">Nivå ${lv} · ${LVL[lv].n}</b> <span class="note">(${LVL[lv].s})</span>`+
+ $('#lvlBox').innerHTML=`<b>Nivå ${lv} · ${LVL[lv].n}</b> <span class="note">(${LVL[lv].s})</span>`+
   (next?`<div class="bar"><i class="k" style="width:${next.have*100}%"></i></div><p>Nästa nivå: ${next.need}. Nya ord väljs just nu upp till svårighetsgrad ${lv} av 3.</p>`:`<p>Högsta nivån. Alla ord är öppna och fyrvalen använder lika ord som lockbeten.</p>`);
  // 14 dagar
  const arr=[]; for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);arr.push({d,v:S.days[dkey(d)]})}

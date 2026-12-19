@@ -9,7 +9,7 @@ Allt ligger i `index.html`. Framstegen sparas i webbläsaren (localStorage) och 
 - **Fyrval** – fyra alternativ, valfri riktning
 - **Lyssna** – hör ordet uppläst och välj rätt betydelse (kräver ungersk röst på enheten)
 - **Blanda** – slumpar mellan lägena
-- **Oändligt** – fyrval utan slut, med poäng och svit
+- **Oändligt** – fyrval utan slut, med poäng och svit; fel svar måste rättas innan nästa ord
 - **60 sekunder** – så många rätt som möjligt på en minut, med rekord
 
 ## Synka online
