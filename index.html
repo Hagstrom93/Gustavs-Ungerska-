@@ -78,6 +78,7 @@ body.playing main,body:not(.home) main{padding-bottom:100px}
 .grp+.grp{border-top:1px solid var(--line)}
 .grp .rd{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line)}
 .grp[aria-pressed=true]{background:var(--soft)}
+.grp[aria-disabled=true]{opacity:.5}
 .grp[aria-pressed=true] .rd{border:5px solid var(--red)}
 .grp b{font-weight:600;display:block}
 .grp small{font-size:13px;color:var(--mute)}
@@ -425,7 +426,12 @@ function record(w,ok,mode){
 /* ---------- ordval ---------- */
 function poolFor(cat){
  if(cat==='mix') return WORDS;
- if(cat==='hard') return WORDS.filter(w=>status(w)==='hard');
+ if(cat==='hard'){ // svåra ord först, fylls på med andra ord du har missat
+  const h=WORDS.filter(w=>status(w)==='hard');
+  if(h.length>=10) return h;
+  const extra=WORDS.filter(w=>{const s=st(w);return s&&s.w>0&&!h.includes(w)}).sort((a,b)=>{const A=st(a),B=st(b);return B.w/(B.c+B.w)-A.w/(A.c+A.w)});
+  return h.concat(extra.slice(0,10-h.length));
+ }
  if(cat==='due') return WORDS.filter(w=>{const s=st(w);return s&&s.d<=Date.now()});
  return WORDS.filter(w=>w.cat===cat);
 }
@@ -458,11 +464,24 @@ function pick(cat,n=10){
 }
 
 /* ---------- uttal ---------- */
-let huVoice=null;
-const findVoice=()=>{try{huVoice=speechSynthesis.getVoices().find(v=>/^hu/i.test(v.lang))||null;}catch(e){} $('#voiceNote').hidden=!!huVoice||!('speechSynthesis' in window)?!!huVoice:false;};
+let huVoice=null, voicesLoaded=false;
+const canSpeak='speechSynthesis' in window;
+const speakOK=()=>canSpeak&&!(voicesLoaded&&!huVoice);
+const findVoice=()=>{try{const v=speechSynthesis.getVoices(); if(v.length) voicesLoaded=true; huVoice=v.find(x=>/^hu/i.test(x.lang))||null;}catch(e){} $('#voiceNote').hidden=speakOK();};
 try{speechSynthesis.onvoiceschanged=findVoice;}catch(e){}
-setTimeout(findVoice,400);
-function say(t,force){ if(!(force||S.set.sound)||!huVoice) return; try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/…/g,''));u.lang='hu-HU';u.voice=huVoice;u.rate=.9;speechSynthesis.speak(u);}catch(e){} }
+setTimeout(findVoice,300); setTimeout(findVoice,1500);
+// iPhone/Safari kräver att talsyntesen startas av ett tryck första gången
+let unlocked=false;
+function unlockSpeech(){ if(unlocked||!canSpeak) return; unlocked=true; try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){} findVoice(); }
+document.addEventListener('touchend',unlockSpeech,{passive:true}); document.addEventListener('click',unlockSpeech);
+function say(t,force){
+ if(!canSpeak||!(force||S.set.sound)) return;
+ try{
+  const u=new SpeechSynthesisUtterance(t.replace(/…/g,'').trim()); u.lang='hu-HU'; if(huVoice) u.voice=huVoice; u.rate=.85; u.volume=1;
+  const go=()=>{try{speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){}};
+  if(speechSynthesis.speaking||speechSynthesis.pending){ speechSynthesis.cancel(); setTimeout(go,80); } else go();
+ }catch(e){}
+}
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6"/></svg>';
 
 /* ---------- vyer ---------- */
@@ -513,12 +532,13 @@ function renderHome(){
  let sug='mix';
  if(due>=5) sug='due'; else if(all.hard>=4) sug='hard';
  else { const c=CATS.find(c=>{const k=counts(poolFor(c.k));return k.new>0&&(k.known+k.learning)<k.new*3}); if(c) sug=c.k; }
- const avail=k=>k==='due'?due>=4:k==='hard'?all.hard>=4:true;
+ const hardN=poolFor('hard').length;
+ const avail=k=>k==='due'?due>=4:k==='hard'?hardN>=4:true;
  if(!S.set.cat||!avail(S.set.cat)) S.set.cat=sug;
  const row=(key,name,sub,known,total)=>`<button class="grp" data-pick="${key}" aria-pressed="${S.set.cat===key}"><span class="rd"></span><span><b>${esc(name)}${key===sug?'<span class="tag">Förslag</span>':''}</b><small>${esc(sub)}</small></span><span class="num">${known}/${total}<span class="mini"><i style="width:${total?known/total*100:0}%"></i></span></span></button>`;
  let html='';
  if(due>=4) html+=row('due','Repetera',due+' ord är dags att repetera',0,due).replace(/<span class="num">.*?<\/span><\/span>/,'<span class="num">'+due+' ord</span>');
- if(all.hard>=4) html+=row('hard','Svåra ord',all.hard+' ord du ofta missar',0,all.hard).replace(/<span class="num">.*?<\/span><\/span>/,'<span class="num">'+all.hard+' ord</span>');
+ html+=row('hard','Mina svåra ord',hardN>=4?(all.hard?all.hard+' svåra'+(hardN>all.hard?' + '+(hardN-all.hard)+' du missat':''):hardN+' ord du har missat'):'Dyker upp när du har missat några ord',0,hardN).replace(/<span class="num">.*?<\/span><\/span>/,'<span class="num">'+hardN+' ord</span>').replace('data-pick="hard"',hardN>=4?'data-pick="hard"':'data-pick="hard" aria-disabled="true"');
  html+=row('mix','Blandat','Alla kategorier',all.known,WORDS.length);
  html+=CATS.map(c=>{const p=poolFor(c.k);return row(c.k,c.name,c.hu,counts(p).known,p.length)}).join('');
  $('#cats').innerHTML=html;
@@ -526,7 +546,7 @@ function renderHome(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-start]'); if(b) start(b.dataset.start);
- const g=e.target.closest('[data-pick]'); if(g){S.set.cat=g.dataset.pick;save();renderHome();}
+ const g=e.target.closest('[data-pick]'); if(g){ if(g.getAttribute('aria-disabled')==='true'){toast('Inga svåra ord än – de samlas här när du missar ord.');} else {S.set.cat=g.dataset.pick;save();renderHome();} }
  if(e.target.closest('#goBtn')) start(S.set.cat||'mix');
  const m=e.target.closest('[data-mode]'); if(m){S.set.mode=m.dataset.mode;save();renderHome();}
  const d=e.target.closest('[data-dir]'); if(d){S.set.dir=d.dataset.dir;save();renderHome();}
@@ -540,8 +560,8 @@ function start(cat,force){
  const {words,fresh}=pick(cat);
  if(words.length<4){toast('För få ord här än – testa en annan kategori.');return;}
  const want=force||S.set.mode;
- if(want==='listen'&&!huVoice){toast('Ingen ungersk röst på enheten – lyssningsläget behöver en.');return;}
- const modes=huVoice?['match','quiz','listen']:['match','quiz'];
+ if(want==='listen'&&!speakOK()){toast('Ingen ungersk röst på enheten – lyssningsläget behöver en.');return;}
+ const modes=speakOK()?['match','quiz','listen']:['match','quiz'];
  const mode=want==='mixed'?modes[Math.random()*modes.length|0]:want;
  // lyssna: helst ord du redan sett, så att örat tränas på bekanta ord
  if(mode==='listen'){ const seen=words.filter(w=>st(w)); if(seen.length>=6){ const extra=pick(cat,20).words.filter(w=>st(w)&&!words.includes(w)); const unseen=words.filter(w=>!st(w)); for(const u of unseen){const r=extra.shift(); if(r) words[words.indexOf(u)]=r;} fresh.clear(); words.forEach(w=>{if(!st(w)) fresh.add(w.id)}); } }
@@ -625,13 +645,13 @@ function nextQ(){
  $('#qAsk').textContent=listen?'Lyssna – vad betyder ordet?':from==='sv'?'Hur säger man på ungerska?':'Vad betyder?';
  $('#qWord').innerHTML=listen?`<button class="playbig" id="qPlay" aria-label="Spela upp igen">${SPK}<span>Spela igen</span></button>`:esc(w[from]);
  $('#qTag').hidden=!round.fresh.has(w.id);
- $('#qSay').hidden=listen||from!=='hu'||!huVoice;
+ $('#qSay').hidden=listen||from!=='hu'||!speakOK();
  if(round.mode==='endless'){ $('#qNum').textContent=round.right+' rätt · svit '+round.run; $('#qProg').style.width=(round.run%10)*10+'%'; }
  else if(round.mode!=='timed'){ $('#qNum').textContent=(round.i+1)+' / '+round.words.length; $('#qProg').style.width=round.i/round.words.length*100+'%'; }
  const opts=shuffle([w,...distractors(w,to)]);
  $('#choices').innerHTML=opts.map(o=>`<button class="choice" data-id="${esc(o.id)}" lang="${to==='hu'?'hu':'sv'}">${esc(o[to])}</button>`).join('');
  $('#qFb').textContent=''; $('#qNext').hidden=true;
- if(listen) setTimeout(()=>say(w.hu,true),250); else if(from==='hu') say(w.hu);
+ if(listen){ if(round.i===0) say(w.hu,true); else setTimeout(()=>say(w.hu,true),200); } else if(from==='hu') say(w.hu);
 }
 $('#qSay').addEventListener('click',()=>round?.q&&say(round.q.w.hu,true));
 $('#qWord').addEventListener('click',e=>{ if(e.target.closest('#qPlay')&&round?.q){ say(round.q.w.hu,true); }});
@@ -745,7 +765,7 @@ function renderWords(){
  const list=WORDS.filter(w=>(!cat||w.cat===cat)&&(wf==='all'||status(w)===wf)&&(!q||w.sv.toLowerCase().includes(q)||w.hu.toLowerCase().includes(q)));
  const c=counts(WORDS);
  $('#wCount').textContent=`${list.length} ord visas · totalt ${c.known} kan, ${c.learning} lär mig, ${c.hard} svåra, ${c.new} nya`;
- $('#wBody').innerHTML=list.map(w=>{const s=st(w),stt=status(w);return `<tr><td data-l="Svenska">${esc(w.sv)}</td><td data-l="Ungerska" class="hu" lang="hu">${esc(w.hu)}${huVoice?`<button class="say2" data-say="${esc(w.hu)}" aria-label="Lyssna">${SPK}</button>`:''}</td><td data-l="Kategori">${esc(CATNAME[w.cat])}</td><td data-l="Träff">${s?Math.round(s.c/(s.c+s.w)*100)+' % ('+s.c+'/'+(s.c+s.w)+')':'–'}</td><td data-l="Status"><span class="pill ${stt}">${STLABEL[stt]}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="note">Inga ord matchar.</td></tr>';
+ $('#wBody').innerHTML=list.map(w=>{const s=st(w),stt=status(w);return `<tr><td data-l="Svenska">${esc(w.sv)}</td><td data-l="Ungerska" class="hu" lang="hu">${esc(w.hu)}${speakOK()?`<button class="say2" data-say="${esc(w.hu)}" aria-label="Lyssna">${SPK}</button>`:''}</td><td data-l="Kategori">${esc(CATNAME[w.cat])}</td><td data-l="Träff">${s?Math.round(s.c/(s.c+s.w)*100)+' % ('+s.c+'/'+(s.c+s.w)+')':'–'}</td><td data-l="Status"><span class="pill ${stt}">${STLABEL[stt]}</span></td></tr>`}).join('')||'<tr><td colspan="5" class="note">Inga ord matchar.</td></tr>';
 }
 $('#segF').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(b){wf=b.dataset.f;renderWords();}});
 $('#fQ').addEventListener('input',renderWords); $('#fCat').addEventListener('change',renderWords);
